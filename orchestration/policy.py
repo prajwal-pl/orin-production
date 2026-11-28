@@ -174,8 +174,9 @@ class PolicyStore:
 
     def list_approvals(self, owner: str) -> list[dict]:
         with self.connect() as db:
-            rows = db.execute("SELECT * FROM approvals WHERE owner=? ORDER BY created_at DESC",
-                              (owner,)).fetchall()
+            rows = db.execute(
+                "SELECT * FROM approvals WHERE owner=? ORDER BY created_at DESC, rowid DESC",
+                (owner,)).fetchall()
         return [self._present(row) for row in rows]
 
     def approve(self, owner: str, approval_id: str) -> dict:

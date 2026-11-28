@@ -220,7 +220,7 @@ async def test_telegram_planner_failure_returns_a_paused_reply(local_db, monkeyp
     update = SimpleNamespace(effective_user=SimpleNamespace(id=123), message=message)
     await bot.telegram_bot_message(update, None)
     reply = message.reply_text.await_args.args[0]
-    assert "is paused" in reply and "no model is available" in reply
+    assert "couldn't finish" in reply and "No model was available" in reply
 
 
 @pytest.mark.asyncio

@@ -68,7 +68,7 @@ class MCPCallStore:
         with self.connect() as db:
             rows = db.execute("""SELECT * FROM mcp_pending_calls
                 WHERE owner=? AND status='pending' AND expires_at>?
-                ORDER BY created_at DESC""", (owner, now)).fetchall()
+                ORDER BY created_at DESC, rowid DESC""", (owner, now)).fetchall()
         return [self._present(row) for row in rows]
 
     def claim(self, owner: str, call_id: str) -> dict | None:

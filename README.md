@@ -297,22 +297,22 @@ and keeps the browser URL available. Build instructions and platform prerequisit
 are in its README. The launcher can stop or restart its sidecar; it does not
 change the Telegram, CLI, or browser runtime contract.
 
-The CLI supports `--session NAME` and `--resume TASK_ID`. Telegram supports
-`/start`, `/help`, `/status TASK_ID`, `/resume TASK_ID`, `/cancel TASK_ID`,
-`/approvals`, `/approve APPROVAL_ID [confirm]`, `/deny APPROVAL_ID`,
-`/schedules`, `/unschedule JOB_ID`, `/mcp`, `/mcpconfirm CALL_ID`,
-`/mcpdeny CALL_ID`, `/actions`, `/runaction ACTION_ID [confirm]`, and
-`/reconcile ACTION_ID`. `/help` or “what can you do?” lists the owner's
-connected read sources and the requests that actually execute. `/cancel` applies
-to pending and paused tasks. `/approvals` shows exact parameters and expiry;
-`/approve ID` opens the review, and the second `/approve ID confirm` performs
-the single-use approval. `/schedules` lists active jobs and `/unschedule ID`
-cancels one. `/mcp` lists planner-proposed MCP calls; `/mcpconfirm ID` performs
-the explicit confirmation and returns untrusted output. `/actions` lists
-prepared writes; `/runaction ID` opens the exact action review, and the second
-`/runaction ID confirm` executes it after its approval. `/reconcile ID` reads
-provider state for an ambiguous action without resending it. Submit an API
-task with `POST /tasks`, run or resume it with `POST /tasks/{id}/run`, inspect it with `GET /tasks/{id}`, and
+The CLI supports `--session NAME` and `--resume TASK_ID`. Telegram is
+conversational first: try “what's waiting for me?”, “show my tasks”, “show
+approvals”, “run 1”, “cancel 1”, or “what can you do?”. Lists use numbered
+choices, so you do not need to copy a task or approval ID. Exact details and
+local times are shown before an approval or action. The commands still exist for
+precise control: `/start`, `/help`, `/status`, `/resume`, `/cancel`,
+`/approvals`, `/approve`, `/deny`, `/schedules`, `/unschedule`, `/mcp`,
+`/mcpconfirm`, `/mcpdeny`, `/actions`, `/runaction`, and `/reconcile`. `/cancel`
+applies to pending and paused tasks. `/approvals` shows exact parameters and
+expiry; `/approve ID` opens the review, and the second `/approve ID confirm`
+performs the single-use approval. `/mcp` lists planner-proposed MCP calls;
+`/mcpconfirm ID` performs the explicit confirmation and returns untrusted output.
+`/actions` lists prepared writes; `/runaction ID` opens the exact action review,
+and the second `/runaction ID confirm` executes it after its approval.
+`/reconcile ID` reads provider state for an ambiguous action without resending
+it. Submit an API task with `POST /tasks`, run or resume it with `POST /tasks/{id}/run`, inspect it with `GET /tasks/{id}`, and
 stream events with `GET /tasks/{id}/events?after=EVENT_ID`. The API also exposes
 `GET /tasks`, `GET /tasks/{id}/usage`, `GET /models`, `GET /capabilities`, `GET /sessions`, and
 `GET /sessions/{id}/messages`. `GET /tasks` accepts `limit` (default 200,
@@ -448,6 +448,7 @@ checked against the sidecar's loopback port.
 | `orchestration/control_center.py`, `orchestration/web_auth.py`, `orchestration/web_assets.py` | Local UI launcher, browser pairing, static export serving |
 | `web/app`, `web/components`, `web/lib` | Next.js control center, views, and typed API client |
 | `orchestration/runtime.py` | Durable execution and checkpoint recovery |
+| `orchestration/telegram_ui.py` | Conversational Telegram formatting and natural-language controls |
 | `orchestration/planner.py` | Connected-workflow catalog and capability planning |
 | `orchestration/store.py` | Versioned SQLite schema and task records |
 | `orchestration/db.py` | Shared SQLite connection and WAL setup |

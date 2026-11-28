@@ -152,7 +152,8 @@ class ScheduledJobStore:
     def list(self, owner: str) -> list[dict]:
         with self.connect() as db:
             return [dict(row) for row in db.execute(
-                "SELECT * FROM scheduled_jobs WHERE owner=? ORDER BY created_at DESC", (owner,))]
+                "SELECT * FROM scheduled_jobs WHERE owner=? "
+                "ORDER BY created_at DESC, rowid DESC", (owner,))]
 
     def runs(self, owner: str, job_id: str) -> list[dict]:
         if self.get(owner, job_id) is None:

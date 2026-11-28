@@ -154,7 +154,8 @@ async def test_telegram_mcp_list_confirm_and_deny(local_db, monkeypatch):
     update = SimpleNamespace(message=SimpleNamespace(text="/mcp", reply_text=AsyncMock()),
                              effective_user=SimpleNamespace(id=123))
     await bot.telegram_mcp_calls(update, SimpleNamespace(args=[]))
-    assert first["id"] in update.message.reply_text.await_args.args[0]
+    reply = update.message.reply_text.await_args.args[0]
+    assert "1." in reply and "ping" in reply and first["id"] not in reply
 
     update = SimpleNamespace(message=SimpleNamespace(text="/mcpconfirm", reply_text=AsyncMock()),
                              effective_user=SimpleNamespace(id=123))
@@ -164,7 +165,7 @@ async def test_telegram_mcp_list_confirm_and_deny(local_db, monkeypatch):
     update = SimpleNamespace(message=SimpleNamespace(text="/mcpdeny", reply_text=AsyncMock()),
                              effective_user=SimpleNamespace(id=123))
     await bot.telegram_mcp_deny(update, SimpleNamespace(args=[second["id"]]))
-    assert "denied" in update.message.reply_text.await_args.args[0]
+    assert "won't run" in update.message.reply_text.await_args.args[0]
 
 
 def test_mcp_call_api_is_owner_scoped_and_confirmable(local_db, monkeypatch):

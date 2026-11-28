@@ -115,7 +115,7 @@ def test_capability_help_lists_enabled_local_tools(tmp_path):
     root.mkdir()
     policy.grant_root("local", root, "read")
     reply = capability_help("local", policy)
-    assert "Local read tools" in reply
+    assert "local read tools" in reply
     assert "Read /absolute/path" in reply
     assert "Fetch https://example.com" not in reply
 

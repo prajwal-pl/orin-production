@@ -41,15 +41,16 @@ def _approval(service, owner="123", capability="filesystem",
 @pytest.mark.asyncio
 async def test_approvals_list_shows_exact_parameters_and_owner_scope(local_db):
     service = Runtime(local_db)
-    own = _approval(service, "123")
-    other = _approval(service, "999")
+    own = _approval(service, "123", parameters={"path": "/tmp/own-approval"})
+    other = _approval(service, "999", parameters={"path": "/tmp/other-approval"})
 
     update = _update()
     await bot.telegram_approvals(update, _context())
     reply = _reply(update)
-    assert own["id"] in reply
-    assert "filesystem" in reply and "Parameters:" in reply
-    assert other["id"] not in reply
+    assert "1." in reply and "Write /tmp/own-approval" in reply and "Details:" in reply
+    assert "/tmp/own-approval" in reply
+    assert "/tmp/other-approval" not in reply
+    assert own["id"] not in reply and other["id"] not in reply
 
 
 @pytest.mark.asyncio
@@ -79,7 +80,7 @@ async def test_approve_rejects_other_owner_and_expired_approval(local_db, monkey
     other = _approval(service, "999")
     update = _update()
     await bot.telegram_approve(update, _context(other["id"], "confirm"))
-    assert "not found" in _reply(update)
+    assert "couldn't find" in _reply(update)
 
     approval = _approval(service, "123", ttl_seconds=1)
     monkeypatch.setattr("orchestration.policy.time.time",
@@ -113,17 +114,17 @@ async def test_cancel_pending_task_and_refuse_running_task(local_db):
 
     update = _update()
     await bot.telegram_cancel(update, _context(pending["id"]))
-    assert "cancelled" in _reply(update)
+    assert "Cancelled" in _reply(update)
     assert service.store.get_task(pending["id"], "123")["status"] == "cancelled"
 
     update = _update()
     await bot.telegram_cancel(update, _context(running["id"]))
-    assert "Only pending or paused" in _reply(update)
+    assert "only cancel" in _reply(update).lower()
     assert service.store.get_task(running["id"], "123")["status"] == "running"
 
     update = _update()
     await bot.telegram_cancel(update, _context("missing"))
-    assert "not found" in _reply(update)
+    assert "couldn't find" in _reply(update)
 
 
 @pytest.mark.asyncio
@@ -135,17 +136,18 @@ async def test_schedules_list_and_cancel_are_owner_scoped(local_db):
     update = _update()
     await bot.telegram_schedules(update, _context())
     reply = _reply(update)
-    assert own["id"] in reply and "Daily briefing" in reply
+    assert "Daily briefing" in reply and "1." in reply
     assert other["id"] not in reply
+    assert own["id"] not in reply
 
     update = _update()
     await bot.telegram_unschedule(update, _context(own["id"]))
-    assert "cancelled" in _reply(update)
+    assert "Stopped" in _reply(update)
     assert service.schedules.get("123", own["id"])["status"] == "cancelled"
 
     update = _update()
     await bot.telegram_unschedule(update, _context(own["id"]))
-    assert "not found" in _reply(update)
+    assert "isn't active" in _reply(update)
 
 
 @pytest.mark.asyncio
@@ -160,9 +162,10 @@ async def test_control_commands_reject_unauthorized_users(local_db):
 
 
 @pytest.mark.asyncio
-async def test_help_lists_the_new_commands(local_db):
+async def test_help_lists_natural_capabilities_and_optional_commands(local_db):
     update = _update()
     await bot.telegram_help(update, _context())
     reply = _reply(update)
-    for command in ("/cancel", "/approvals", "/approve", "/deny", "/schedules", "/unschedule"):
+    assert "help with" in reply
+    for command in ("/status", "/approvals", "/schedules", "/mcp", "/actions"):
         assert command in reply

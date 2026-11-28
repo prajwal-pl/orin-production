@@ -47,8 +47,9 @@ async def test_actions_list_includes_exact_parameters(local_db):
     update = _update()
     await bot.telegram_actions(update, _context())
     reply = update.message.reply_text.await_args.args[0]
-    assert action["id"] in reply
-    assert "calendar.events.create" in reply and "Synthetic Telegram review" in reply
+    assert "1." in reply
+    assert "Synthetic Telegram review" in reply
+    assert action["id"] not in reply
 
 
 @pytest.mark.asyncio
@@ -87,4 +88,4 @@ async def test_action_commands_are_owner_scoped(local_db):
     action = _prepared_action(service, owner="999", key="other-action")
     update = _update()
     await bot.telegram_run_action(update, _context(action["id"], "confirm"))
-    assert "not found" in update.message.reply_text.await_args.args[0]
+    assert "couldn't find" in update.message.reply_text.await_args.args[0]

@@ -48,7 +48,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    await safe_reply(update.message, "Hello! I'm Orin. What can I do for you?")
+    await safe_reply(
+        update.message,
+        "Hi! I'm Orin. I can check your connected sources, prepare a briefing, "
+        "or help you review what needs a decision. What would you like me to look at?",
+    )
 
 
 def build_application(token: str) -> Application:

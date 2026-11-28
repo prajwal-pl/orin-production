@@ -63,34 +63,32 @@ _HELP_SOURCES = {
 def capability_help(owner: str, policy=None) -> str:
     """Explain only what this owner can actually run, without a model call."""
     connected = [key for key in _HELP_SOURCES if key in set(connected_sources(owner))]
-    lines = ["I run read-only workflows on this local runtime."]
+    lines = ["Hi — here's what I can help with right now."]
     if connected:
-        lines.append("Connected sources: " + ", ".join(
+        lines.append("I'm connected to " + ", ".join(
             _HELP_SOURCES[key][0] for key in connected) + ".")
-        lines.append("Try:")
+        lines.append("You can ask me things like:")
         lines.extend(f"- {_HELP_SOURCES[key][1]}" for key in connected)
-        lines.append("- Daily briefing")
+        lines.append("- A daily briefing")
         if "calendar" in connected:
             lines.append("- Prepare me for my next meeting")
         if {"gmail", "github", "calendar"} & set(connected):
             lines.append("- Find my follow-ups")
     else:
         lines.append(
-            "No read source is connected for this account yet. Connect Gmail, Drive, "
+            "I don't have a read source connected yet. Connect Gmail, Drive, "
             "Calendar, or GitHub with the setup commands in the README."
         )
     tools = tool_catalog(owner, policy) if policy is not None else []
     if tools:
-        lines.append("Local read tools (exact path or URL required):")
+        lines.append("I can also use these local read tools with an exact path or URL:")
         lines.extend(f"- {tool.example}" for tool in tools)
     lines.append(
-        "I can also try to map a free-form request to one of these workflows. If it is "
-        "ambiguous I will ask one question; if no read workflow fits I will say so "
-        "instead of pretending."
+        "If you're not sure, describe the free-form request and I'll try to map it "
+        "to one of these."
     )
     lines.append(
-        "Approvals and schedules can be reviewed from Telegram. Executing approved "
-        "actions and using MCP still happen in the control center or API."
+        "I'll ask before any write, and I'll confirm before using an MCP tool."
     )
     return "\n".join(lines)
 

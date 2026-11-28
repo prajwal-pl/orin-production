@@ -107,6 +107,7 @@ The phase numbering follows the [README roadmap](README.md#roadmap) and [project
 
 - [x] Package the same static UI with Tauri and bundle/manage the Python runtime as a sidecar. Show startup, shutdown, restart, and failure status; retain the browser URL as an alternative interface. Linux Debian bundle and sidecar loopback startup were smoke tested.
 - [x] Add deeper session, memory, skill version, model, usage, and connection management views. Show token expiry and last successful provider check only when verified data exists. Token expiry remains hidden because no verified expiry is stored.
+- [x] Make the Telegram channel conversational first: natural-language status/approval/schedule/MCP/action intents, numbered selections instead of copied IDs, friendlier task and error summaries, and local-time details. Keep exact slash commands as an optional power path.
 - [x] Add generic OS notifications for task completion, pauses, pending approvals, and runtime failure without creating a second agent runtime. The lifecycle launcher is the explicit control; an optional tray remains a follow-up.
 - [ ] Verify native notification display on installed Linux, macOS, and Windows builds; decide whether a tray adds enough value to include.
 - [ ] Keep channel adapters thin. Add Discord and Slack through the shared runtime with account linking and channel-specific authorization when those connections are verified.

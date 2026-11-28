@@ -56,7 +56,9 @@ class ActionStore:
 
     def list(self, owner: str):
         with self.connect() as db:
-            rows = db.execute("SELECT * FROM actions WHERE owner=? ORDER BY created_at DESC", (owner,)).fetchall()
+            rows = db.execute(
+                "SELECT * FROM actions WHERE owner=? ORDER BY created_at DESC, rowid DESC",
+                (owner,)).fetchall()
         return [self._present(row) for row in rows]
 
     def prepare(self, owner: str, capability: str, parameters: dict,

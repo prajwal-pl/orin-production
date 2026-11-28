@@ -38,7 +38,7 @@ def test_capability_help_lists_only_connected_sources(monkeypatch):
 def test_capability_help_explains_missing_connections(monkeypatch):
     monkeypatch.setattr(runtime, "connected_sources", lambda owner: [])
     reply = capability_help("local")
-    assert "No read source is connected" in reply
+    assert "read source connected yet" in reply
     assert "README" in reply
 
 
@@ -70,7 +70,7 @@ async def test_telegram_help_command_is_authorized(monkeypatch):
     message = SimpleNamespace(text="/help", reply_text=AsyncMock())
     update = SimpleNamespace(effective_user=SimpleNamespace(id=123), message=message)
     await bot.telegram_help(update, None)
-    assert "read-only workflows" in message.reply_text.await_args.args[0]
+    assert "help with" in message.reply_text.await_args.args[0]
 
     denied = SimpleNamespace(text="/help", reply_text=AsyncMock())
     update = SimpleNamespace(effective_user=SimpleNamespace(id=456), message=denied)

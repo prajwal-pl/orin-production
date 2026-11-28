@@ -236,7 +236,7 @@ def _prompt(request: str, workflows: Sequence[Workflow], tools: Sequence[Tool],
         "proposal and always require explicit owner confirmation. Never invent a workflow, "
         "tool, path, URL, permission, or action. Set workflow for a workflow, or tool plus "
         "arguments for a local tool, never both. Include a short user-facing message for "
-        "clarify or refuse."
+        "clarify or refuse, using warm plain language and no catalog IDs or command syntax."
     )
 
 

@@ -2,6 +2,8 @@
 
 import pytest
 
+from orchestration import bot
+
 
 @pytest.fixture(autouse=True)
 def disable_live_planner(monkeypatch):
@@ -11,3 +13,12 @@ def disable_live_planner(monkeypatch):
     provider boundary.
     """
     monkeypatch.setenv("ORIN_PLANNER", "off")
+
+
+@pytest.fixture(autouse=True)
+def reset_telegram_selection():
+    bot.telegram_ui.reset_state()
+    try:
+        yield
+    finally:
+        bot.telegram_ui.reset_state()

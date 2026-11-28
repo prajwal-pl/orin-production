@@ -140,12 +140,14 @@ workbench can explain a pause instead of showing only `RuntimeError`. The
 browser control center now manages memory and skill versions and inspects
 session messages, observed usage, and successful source reads. Google OAuth
 disconnect is local-only. Desktop task/approval notifications are generic and
-contain no request contents. Telegram exposes status, resume, cancel, approval
-review with a two-step decision, denial, schedule listing/cancellation, MCP
-proposal confirmation, and action review/execution/reconciliation. Planner
-file/browser reads run through the same runtime. Argument-taking MCP tools remain
-in the control center/API. Discord and Slack channel adapters remain gated
-on verified account linking and channel authorization.
+contain no request contents. Telegram is conversational first: status, task
+review, approvals, schedules, MCP confirmations, and actions use friendly
+summaries and numbered choices; exact parameters and local times remain visible.
+The precise slash commands remain available. Telegram also exposes MCP proposal
+confirmation and action review/execution/reconciliation. Planner file/browser
+reads run through the same runtime. Argument-taking MCP tools remain in the
+control center/API. Discord and Slack channel adapters remain gated on verified
+account linking and channel authorization.
 
 ## 4. Repository map
 
@@ -157,6 +159,7 @@ on verified account linking and channel authorization.
 | `orchestration/api.py` | Authenticated task and session API, SSE stream |
 | `orchestration/control_center.py`, `orchestration/web_auth.py`, `orchestration/web_assets.py` | Loopback UI launcher, browser pairing, static assets |
 | `orchestration/runtime.py` | Shared execution, checkpoints, recovery |
+| `orchestration/telegram_ui.py` | Conversational Telegram formatting and natural-language controls |
 | `orchestration/config.py` | Launch-directory-independent local environment loading |
 | `orchestration/planner.py` | Connected-workflow catalog and capability planning |
 | `orchestration/store.py` | SQLite schema migrations and records |
@@ -459,9 +462,10 @@ Do not start with 15 integrations, six agents, and three frontends.
   capability API reports local configuration, not current provider acceptance.
 - The API supports a single configured owner for its bearer token and must be
   bound to localhost. Cancellation applies to pending and paused tasks.
-- Telegram approval review is exact and two-step; approvals remain single-use
-  and owner-scoped. Approving does not execute an action; `/runaction ID confirm`
-  or the control center/API explicitly runs an approved prepared action.
+- Telegram approval review is exact and owner-scoped. The slash-command path is
+  two-step; the conversational path requires a prior numbered list and names one
+  item. Approving does not execute an action; “run 1” or `/runaction ID confirm`
+  explicitly runs an approved prepared action.
 - Planner-driven local tools are limited to a single filesystem read under an
   approved root and a single public-HTTPS browser fetch. The planner must copy
   an explicit path or URL from the request, and the runtime re-checks that the
