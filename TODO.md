@@ -252,7 +252,7 @@ What blocked a credible first-user release at the start of Stage 1. The checklis
 - [ ] Test upgrade, uninstall, and clean-VM installs on each supported OS.
 - [x] Add a data-preserving manual update path; defer auto-update to Stage 2.
 - [x] Show the app and runtime version in the launcher and workbench (version `0.1.0`).
-- [ ] Add a preview label and a single support/download page or GitHub Releases page.
+- [x] Add a preview label and a single support/download page or GitHub Releases page. The deployable `site/` landing page now covers downloads, support, privacy, terms, security, Google API data, data deletion, and reviewer guidance.
 
 #### F. Logging, diagnostics, backup, and support
 
@@ -279,6 +279,9 @@ What blocked a credible first-user release at the start of Stage 1. The checklis
 - [x] Document known limitations: single owner, seven-day Google tokens, local-only availability, unsigned builds, no Discord/Slack, no hosted sync, no auto-update.
 - [x] Write troubleshooting for keyring availability, port conflicts, Telegram polling conflicts, OAuth errors, and frozen-sidecar logs.
 - [x] Publish a security-reporting contact and a short support/triage policy (`SECURITY.md`).
+- [x] Build a deployable public landing site (`site/`) with OS-aware downloads, privacy policy, terms, security, support, Google API scope disclosure, data-deletion instructions, and a reviewer guide.
+- [ ] Deploy the landing site to the production domain and complete Google OAuth verification for the public client (the separate, follow-on public-release track beyond Stage 1 self-hosting).
+- [ ] Record a sanitized public/unlisted demo video for Google verification; do not publish the private account recordings under `/home/prajwal/orin-demo/`.
 
 #### I. Validation
 

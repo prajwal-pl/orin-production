@@ -607,6 +607,24 @@ experience.
 
 ---
 
+## Public preview site
+
+[`site/`](site/) is a self-contained static landing site for the public preview.
+It is separate from the local Next.js workbench and has no build step, server
+runtime, analytics, or external asset requests. It includes:
+
+- a homepage with OS-aware Linux, macOS, and Windows download routing;
+- privacy, terms, security, support, and data-deletion pages;
+- a Google API scope/data disclosure with the Limited Use statement;
+- a Google OAuth reviewer guide and a Google Cloud verification checklist.
+
+Deploy the contents of `site/` as the document root. Before launch, replace the
+`orin.example` placeholders and GitHub Release asset names; the checklist in
+[`site/README.md`](site/README.md) covers the domain, consent-screen, scope,
+demo-video, and reviewer steps.
+
+---
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md) — complete project context, architecture, current

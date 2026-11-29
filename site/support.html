@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — Orin</title>
+  <meta name="description" content="Orin support: installation, first run, Google and Telegram connections, downloads, troubleshooting, security reports, and contact options.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="canonical" href="https://orin.example/support.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-120.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Support — Orin">
+  <meta property="og:description" content="Installation, first run, Google and Telegram connections, downloads, troubleshooting, and security reports.">
+  <meta property="og:image" content="https://orin.example/assets/og.png">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Orin home">
+        <img src="assets/mark.svg" alt="" width="30" height="30">
+        <span class="brand__word">Orin</span>
+        <span class="brand__version">v<span data-version>0.1.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#product">Product</a>
+        <a href="google-data.html">Google data</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="button button--small button--ghost" href="support.html" aria-current="page">Support</a>
+        <a class="button button--small" data-download-link data-compact href="index.html#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Help</p>
+        <h1>Support</h1>
+        <p class="page-lede">Start with the install and connection guides. If you are still stuck, send a redacted report with the Orin version, your operating system, and the step that failed.</p>
+        <p class="page-meta"><span>Preview support</span><span>Never send tokens or private mail</span><span>Security reports are private</span></p>
+      </div>
+    </section>
+
+    <div class="wrap content-grid">
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#quick-links">Quick links</a>
+        <a href="#install">Install and first run</a>
+        <a href="#google">Google connection</a>
+        <a href="#telegram">Telegram</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#report">Before you report</a>
+        <a href="#contact">Contact</a>
+        <a href="#security">Security reports</a>
+      </aside>
+
+      <article class="article">
+        <h2 id="quick-links">Quick links</h2>
+        <ul>
+          <li><a href="docs.html">Documentation</a> — install, setup, connections, approvals, data locations, and uninstall steps.</li>
+          <li><a href="index.html#download">Downloads</a> — Linux, macOS, and Windows packages.</li>
+          <li><a href="google-data.html">Google API data</a> — scopes, storage, revocation, and Limited Use.</li>
+          <li><a href="security.html">Security policy</a> — report a vulnerability privately.</li>
+          <li><a href="https://github.com/prajwal-pl/orin-production/issues">GitHub issues</a> — non-sensitive bugs and feature requests.</li>
+        </ul>
+
+        <h2 id="install">Install and first run</h2>
+        <ol>
+          <li>Download the package for your OS from the <a href="index.html#download">download section</a>.</li>
+          <li>Install the package and launch Orin. The desktop launcher starts the local runtime and opens the setup wizard.</li>
+          <li>Set a model provider. Use local Ollama if you want inference to stay on your machine, or add a hosted provider key if you accept its terms.</li>
+          <li>Optionally connect Telegram and Google. You can finish setup without them and add them later.</li>
+          <li>Pair the browser workbench with the one-time code printed by the launcher. The code changes when the runtime restarts.</li>
+        </ol>
+        <p>The local runtime binds to <code>127.0.0.1</code>. Do not expose its port to your network or the internet. If the launcher cannot start the runtime, include the launcher log in your report.</p>
+
+        <h2 id="google">Google connection</h2>
+        <ul>
+          <li><strong>Unverified-app warning:</strong> the preview uses a test-mode OAuth client. Continue only if you are on the project’s test-user allowlist. The warning is expected until public verification is complete.</li>
+          <li><strong>Expired credential:</strong> test-mode refresh tokens can expire after seven days. Reconnect Google from the workbench or the OAuth CLI.</li>
+          <li><strong>Missing write option:</strong> write scopes are optional and requested separately. Re-run the Google connection with the write capability enabled if you want prepared actions.</li>
+          <li><strong>Revoke access:</strong> disconnect locally and revoke Orin at <a href="https://myaccount.google.com/permissions">Google Account permissions</a>. Deleting local data alone does not revoke the Google grant.</li>
+        </ul>
+
+        <h2 id="telegram">Telegram</h2>
+        <ul>
+          <li>Only one bot poller may run per bot token. Stop any other Orin copy using the same token before starting a new one; otherwise Telegram returns a <code>409 Conflict</code>.</li>
+          <li>The bot accepts only the configured owner. A Telegram user ID authorizes the channel; the configured local owner owns tasks and credentials.</li>
+          <li>If replies stop, check the local <code>/health</code> endpoint for the Telegram state and the redacted log in <code>~/.orion/logs</code>.</li>
+          <li>Rotate a leaked bot token in BotFather and update the stored setting or environment file.</li>
+        </ul>
+
+        <h2 id="downloads">Downloads</h2>
+        <p>All packages are published through GitHub Releases. Linux is the verified Stage 1 target. macOS and Windows are CI previews and may require allowing the unsigned app in your OS security settings.</p>
+        <p>If an OS-specific asset is not present in the latest release, use the <a href="https://github.com/prajwal-pl/orin-production/releases">releases page</a> or run from source using the documentation. Do not download Orin from an unofficial mirror.</p>
+
+        <h2 id="report">Before you report</h2>
+        <p>Please include:</p>
+        <ul>
+          <li>Orin version and build channel (desktop package or source).</li>
+          <li>Operating system and installation type.</li>
+          <li>The exact request or click path, and what you expected instead.</li>
+          <li>The visible error or a redacted log excerpt.</li>
+          <li>Whether Google, Telegram, and a model provider were connected.</li>
+        </ul>
+        <p><strong>Do not include</strong> bot tokens, API keys, OAuth codes, private email bodies, calendar details, database files, or unredacted logs. Review paths and account labels before sharing a diagnostics report.</p>
+
+        <h2 id="contact">Contact</h2>
+        <div class="contact-box">
+          <h2>General support</h2>
+          <p>Email <a href="mailto:hello@orin.example" data-email="contact">hello@orin.example</a> for setup and product questions. Open a <a href="https://github.com/prajwal-pl/orin-production/issues">GitHub issue</a> for a non-sensitive bug that other users could learn from.</p>
+          <p>Privacy requests: <a href="mailto:privacy@orin.example" data-email="privacy">privacy@orin.example</a>. Security reports: see below.</p>
+          <p>This is a preview maintained by a small team; responses are best-effort, typically within a few business days.</p>
+        </div>
+
+        <h2 id="security">Security reports</h2>
+        <p>Do not open a public issue for a suspected vulnerability. Use <a href="https://github.com/prajwal-pl/orin-production/security/advisories">GitHub Security Advisories</a> or email <a href="mailto:security@orin.example" data-email="security">security@orin.example</a>. Include reproduction steps and redact all credentials and personal content. See the full <a href="security.html">security policy</a>.</p>
+
+        <nav class="page-nav" aria-label="Help pages">
+          <a href="docs.html">← Documentation</a>
+          <a href="security.html">Security policy →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Orin home">
+            <img src="assets/mark.svg" alt="" width="30" height="30">
+            <span class="brand__word">Orin</span>
+          </a>
+          <p>A local-first, self-adapting personal agent runtime. Your data, your machine, your approvals.</p>
+          <p class="footer-small">Stage 1 technical preview · v<span data-version>0.1.0</span></p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="index.html#product">What it is</a>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#download">Download</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h2>Trust</h2>
+          <a href="privacy.html">Privacy policy</a>
+          <a href="terms.html">Terms of service</a>
+          <a href="security.html">Security</a>
+          <a href="google-data.html">Google API data</a>
+          <a href="data-deletion.html">Data deletion</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="support.html">Support</a>
+          <a href="reviewers.html">For reviewers</a>
+          <a href="https://github.com/prajwal-pl/orin-production">GitHub</a>
+          <a href="https://github.com/prajwal-pl/orin-production/releases">Releases</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Orin. Not affiliated with Google, Telegram, or GitHub. Orin’s use of Google API data adheres to the Google API Services User Data Policy, including Limited Use.</p>
+        <p>No analytics. No cookies on this site.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

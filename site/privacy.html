@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy — Orin</title>
+  <meta name="description" content="How Orin handles local runtime data, Google user data, Telegram messages, model prompts, logs, and deletion requests.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="canonical" href="https://orin.example/privacy.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-120.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Privacy policy — Orin">
+  <meta property="og:description" content="How Orin handles local runtime data, Google user data, Telegram messages, model prompts, logs, and deletion requests.">
+  <meta property="og:image" content="https://orin.example/assets/og.png">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Orin home">
+        <img src="assets/mark.svg" alt="" width="30" height="30">
+        <span class="brand__word">Orin</span>
+        <span class="brand__version">v<span data-version>0.1.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#product">Product</a>
+        <a href="google-data.html">Google data</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="button button--small button--ghost" href="support.html">Support</a>
+        <a class="button button--small" data-download-link data-compact href="index.html#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Trust</p>
+        <h1>Privacy policy</h1>
+        <p class="page-lede">This policy explains what the Orin website and the Orin 0.1.0 technical preview process, where it goes, and how to delete it. The short version: the app runs on your machine and the project does not operate a hosted Orin account service.</p>
+        <p class="page-meta"><span>Effective 29 November 2026</span><span>Applies to Orin 0.1.0 preview</span><span>Website and desktop app</span></p>
+      </div>
+    </section>
+
+    <div class="wrap content-grid">
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#scope">Scope and controller</a>
+        <a href="#summary">Summary</a>
+        <a href="#local-data">Local runtime data</a>
+        <a href="#google-data">Google user data</a>
+        <a href="#telegram">Telegram</a>
+        <a href="#models">Model providers</a>
+        <a href="#other-services">Other services</a>
+        <a href="#cookies">Cookies and the website</a>
+        <a href="#use">How data is used</a>
+        <a href="#sharing">Sharing</a>
+        <a href="#retention">Retention and deletion</a>
+        <a href="#security">Security</a>
+        <a href="#rights">Your choices</a>
+        <a href="#children">Children</a>
+        <a href="#international">International use</a>
+        <a href="#changes">Changes</a>
+        <a href="#contact">Contact</a>
+      </aside>
+
+      <article class="article">
+        <h2 id="scope">1. Scope and controller</h2>
+        <p>This policy covers the Orin website and the Orin desktop application, including its local web workbench, API, command-line interface, Telegram adapter, and optional connectors (together, “Orin”). It applies to the 0.1.0 technical preview.</p>
+        <p>For the website, the controller is the Orin project maintainer. For the local application, the person who installs and runs Orin is the controller of the local database, credentials, artifacts, and logs. The Orin project does not receive a copy of that local data.</p>
+
+        <h2 id="summary">2. Summary</h2>
+        <ul>
+          <li>Orin is local-first. It stores its runtime data under <code>~/.orion</code> on the machine where you install it.</li>
+          <li>The project does not operate a hosted Orin account service, shared bot, sync backend, or telemetry endpoint.</li>
+          <li>Orin only contacts Google, Telegram, GitHub, a model provider, or another service when a capability you use requires it.</li>
+          <li>Google access is optional, scoped, and revocable. Write actions are separately granted and require an exact single-use approval.</li>
+          <li>Orin does not sell personal data or use Google user data for advertising. Orin does not use Google user data to train generalized AI/ML models.</li>
+          <li>The website has no analytics, advertising cookies, or third-party tracking scripts.</li>
+        </ul>
+
+        <h2 id="local-data">3. Local runtime data</h2>
+        <p>Depending on the features you use, Orin stores the following on your machine:</p>
+        <ul>
+          <li><strong>Runtime records:</strong> tasks, sessions, messages, events, capability executions, memory records, skills, grants, approvals, schedules, and MCP records in SQLite databases under <code>~/.orion</code>.</li>
+          <li><strong>Checkpoints and artifacts:</strong> LangGraph checkpoints and raw tool output, including bounded excerpts used for context.</li>
+          <li><strong>Credentials:</strong> Telegram bot tokens, model-provider API keys, and Google refresh tokens in the operating system keyring. Non-secret settings live in <code>~/.orion/config/settings.toml</code>.</li>
+          <li><strong>Logs:</strong> rotated, redacted logs in <code>~/.orion/logs</code>.</li>
+          <li><strong>Backups:</strong> archives you explicitly create, written wherever you choose.</li>
+        </ul>
+        <p>The local workbench and API bind to <code>127.0.0.1</code>. Browser pairing uses a short-lived, HttpOnly local session cookie; it is not a tracking cookie. Orin does not add analytics or crash reporting to the app.</p>
+
+        <h2 id="google-data">4. Google user data</h2>
+        <p>Google access is optional. If you connect Gmail, Drive, or Calendar, Orin performs a desktop OAuth authorization-code flow with PKCE and calls Google APIs directly from your machine. The project does not proxy or receive those API responses.</p>
+        <div class="table-wrap">
+          <table class="policy-table">
+            <thead>
+              <tr>
+                <th>Scope</th>
+                <th>Data and purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gmail.metadata</code></td>
+                <td>Message headers, labels, and metadata so Orin can triage an inbox. Orin does not read message bodies with this scope.</td>
+              </tr>
+              <tr>
+                <td><code>drive.metadata.readonly</code></td>
+                <td>File names, types, owners, and timestamps for recent-file and briefing workflows.</td>
+              </tr>
+              <tr>
+                <td><code>calendar.events.readonly</code></td>
+                <td>Event titles, times, locations, and attendees for meeting preparation and daily briefings.</td>
+              </tr>
+              <tr>
+                <td><code>gmail.send</code></td>
+                <td>Sends an email only after you prepare the exact message, approve it, and explicitly run the approved action.</td>
+              </tr>
+              <tr>
+                <td><code>calendar.events</code></td>
+                <td>Creates a calendar event only after the same exact prepare → approve → run flow.</td>
+              </tr>
+              <tr>
+                <td><code>drive.file</code></td>
+                <td>Creates a Drive folder or file after the same approval flow. Orin only expects access to files it creates or opens with this scope.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Limited Use.</strong> Orin’s use and transfer to any other app of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+        <ul>
+          <li>Google user data is used only to provide or improve the user-facing features you request, such as inbox triage, meeting preparation, briefings, and approved actions.</li>
+          <li>Orin does not sell Google user data, use it for advertising, or use it to determine creditworthiness or for lending purposes.</li>
+          <li>Orin does not use Google user data to develop, improve, or train generalized AI/ML models.</li>
+          <li>Orin does not allow humans to read Google user data except when you give explicit consent, when necessary for security or abuse investigation, or when required by law.</li>
+          <li>Orin transfers Google user data to another party only as necessary to provide the feature you requested, with your consent, to comply with law, or as part of a merger, acquisition, or sale of assets with notice.</li>
+        </ul>
+        <p>Google sees the OAuth client, requested scopes, access token, API requests, and your network address. Refresh tokens are stored in the OS keyring. Preview builds may use a shared test-mode OAuth client; the Google test-user allowlist is the access boundary.</p>
+
+        <h2 id="telegram">5. Telegram</h2>
+        <p>Telegram is optional. If you connect a bot, task requests, replies, approvals, and bot commands pass through Telegram’s servers and the Telegram Bot API. Telegram sees the bot token, message contents, sender IDs, and normal network metadata. Orin stores the messages it processes locally; Telegram retains its own copy under its policies.</p>
+        <p>The bot accepts only the configured owner. Do not use the bot in a group or share its token.</p>
+
+        <h2 id="models">6. Model providers</h2>
+        <p>Orin sends a bounded context to the inference provider you configure. That context can include the current request, a few relevant session messages, relevant memory records, read-source metadata needed for a summary, and bounded excerpts of tool output. Raw artifacts and the full transcript are not sent by default.</p>
+        <ul>
+          <li><strong>Hosted provider:</strong> the selected prompt leaves your machine. The provider’s logging, retention, and training terms apply. Do not configure a provider whose practices you do not accept.</li>
+          <li><strong>Local Ollama:</strong> inference stays on your machine or the Ollama host you configure. No prompt leaves your network unless you point Ollama at a remote host.</li>
+          <li><strong>Fallback:</strong> read workflows can use deterministic local summaries when inference is unavailable or the budget is exhausted.</li>
+        </ul>
+        <p>Orin itself does not use prompts or Google user data to train generalized models. Orin does not send Google user data to a model provider for the purpose of model training; it sends the minimum context needed to answer your request.</p>
+
+        <h2 id="other-services">7. Other services</h2>
+        <ul>
+          <li><strong>GitHub:</strong> a read-only GET request with your classic token for notification workflows.</li>
+          <li><strong>Public web pages:</strong> a fetch of a public HTTPS URL you name verbatim. The target site sees your network address and request. The browser profile is temporary but the fetch is not a network sandbox.</li>
+          <li><strong>Trusted MCP servers:</strong> a stdio executable you register runs with your host-user privileges and can make any connection you could. Register only software you trust.</li>
+          <li><strong>Docker:</strong> if you use the terminal tool, commands run in a bounded, networkless, read-only container with an approved workspace mount.</li>
+          <li><strong>Updates:</strong> none in the preview. Orin does not auto-update or phone home.</li>
+        </ul>
+
+        <h2 id="cookies">8. Cookies and the website</h2>
+        <p>This website is static. It does not set cookies, run analytics, load advertising pixels, or use third-party fonts or scripts. The OS detection used by the download buttons runs in your browser and is not sent to the project.</p>
+        <p>The local Orin workbench uses a short-lived local session cookie for pairing and CSRF protection. It is served from <code>127.0.0.1</code> and is not used for advertising or cross-site tracking.</p>
+
+        <h2 id="use">9. How data is used</h2>
+        <p>Orin uses data to:</p>
+        <ul>
+          <li>execute the task or read workflow you request;</li>
+          <li>select bounded context and maintain task state across interruptions;</li>
+          <li>prepare, approve, run, and audit actions you authorize;</li>
+          <li>remember preferences and reusable procedures when you enable memory and skills;</li>
+          <li>show usage, model health, and execution history in the control center;</li>
+          <li>diagnose failures and protect the runtime from abuse.</li>
+        </ul>
+        <p>Orin does not use data for advertising, profiling, or sale.</p>
+
+        <h2 id="sharing">10. Sharing and disclosure</h2>
+        <p>Orin shares data only as needed for the features you use:</p>
+        <ul>
+          <li>with Google, when you connect a Google account and request a Google workflow;</li>
+          <li>with Telegram, when you use the Telegram channel;</li>
+          <li>with GitHub, when you request a notification workflow;</li>
+          <li>with your configured model provider, when a task needs inference;</li>
+          <li>with a public website, when you ask Orin to fetch a URL;</li>
+          <li>with a trusted MCP executable you register;</li>
+          <li>with a backup destination you choose.</li>
+        </ul>
+        <p>The project does not receive, sell, rent, or trade your local runtime data. We may disclose website-server logs if required by law or to investigate abuse of the website; the static site has no application database.</p>
+
+        <h2 id="retention">11. Retention and deletion</h2>
+        <p>Local data remains until you delete it. Episodic memory summaries expire after 30 days and working memory after 7 days by default; other categories persist until you delete them. Logs rotate locally.</p>
+        <p>You can:</p>
+        <ul>
+          <li>inspect, correct, export, and delete owner-scoped memory through the workbench or local API;</li>
+          <li>disconnect Google credentials locally or revoke the grant at Google;</li>
+          <li>delete <code>~/.orion</code> to remove the local runtime data;</li>
+          <li>remove keyring entries and revoke Telegram/Google grants when uninstalling.</li>
+        </ul>
+        <p>See the <a href="data-deletion.html">data deletion page</a> for step-by-step instructions.</p>
+
+        <h2 id="security">12. Security</h2>
+        <p>Orin binds its local API to loopback, stores secrets in the OS keyring, separates read and write scopes, and requires exact approvals for writes. Logs and diagnostics redact token-like strings and authorization headers.</p>
+        <p>No system is perfectly secure. The local database is not encrypted at rest by default; use full-disk encryption and a protected OS account. A compromised operating-system account can access the local runtime data. Report suspected vulnerabilities through the <a href="security.html">security policy</a>.</p>
+
+        <h2 id="rights">13. Your choices and rights</h2>
+        <p>Depending on where you live, you may have rights to access, correct, export, delete, restrict, or object to processing of personal data. Because the local app is controlled by you, most of these controls are available directly in the workbench, the local API, and your operating system.</p>
+        <p>For the website or for a privacy request the project can act on, contact <a href="mailto:privacy@orin.example" data-email="privacy">privacy@orin.example</a>. We may need to verify that a request relates to you. We will not discriminate against you for exercising a privacy right.</p>
+
+        <h2 id="children">14. Children</h2>
+        <p>Orin is not directed to children under 13 (or the minimum age required in your jurisdiction), and the project does not knowingly collect personal data from children through this website. Do not connect a child’s Google account.</p>
+
+        <h2 id="international">15. International use</h2>
+        <p>Orin is installed and operated by you. Data may be processed in the country where your machine, Telegram, Google, or a configured model provider operates. If you use a hosted model or Google service, its international transfer terms apply. Choose local inference if you need inference to stay in your network.</p>
+
+        <h2 id="changes">16. Changes to this policy</h2>
+        <p>We may update this policy when the preview’s data flows change. The effective date at the top will change, and material changes will be noted in the repository release notes. If a change introduces a new hosted data flow, it will not apply to your local data without your choice to use that feature.</p>
+
+        <h2 id="contact">17. Contact</h2>
+        <div class="contact-box">
+          <h2>Privacy contact</h2>
+          <p>Email <a href="mailto:privacy@orin.example" data-email="privacy">privacy@orin.example</a> for privacy questions or deletion requests relating to the website or the project.</p>
+          <p>For local data, you can delete it yourself; see <a href="data-deletion.html">data deletion</a>. For security reports, use the <a href="security.html">security policy</a>.</p>
+          <p>Project: <a href="https://github.com/prajwal-pl/orin-production">github.com/prajwal-pl/orin-production</a>.</p>
+        </div>
+
+        <nav class="page-nav" aria-label="Policy pages">
+          <a href="terms.html">Terms of service →</a>
+          <a href="google-data.html">Google API data →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Orin home">
+            <img src="assets/mark.svg" alt="" width="30" height="30">
+            <span class="brand__word">Orin</span>
+          </a>
+          <p>A local-first, self-adapting personal agent runtime. Your data, your machine, your approvals.</p>
+          <p class="footer-small">Stage 1 technical preview · v<span data-version>0.1.0</span></p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="index.html#product">What it is</a>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#download">Download</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h2>Trust</h2>
+          <a href="privacy.html">Privacy policy</a>
+          <a href="terms.html">Terms of service</a>
+          <a href="security.html">Security</a>
+          <a href="google-data.html">Google API data</a>
+          <a href="data-deletion.html">Data deletion</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="support.html">Support</a>
+          <a href="reviewers.html">For reviewers</a>
+          <a href="https://github.com/prajwal-pl/orin-production">GitHub</a>
+          <a href="https://github.com/prajwal-pl/orin-production/releases">Releases</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Orin. Not affiliated with Google, Telegram, or GitHub. Orin’s use of Google API data adheres to the Google API Services User Data Policy, including Limited Use.</p>
+        <p>No analytics. No cookies on this site.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

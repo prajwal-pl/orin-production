@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security — Orin</title>
+  <meta name="description" content="Orin security model, local-first architecture, credential storage, approval boundaries, responsible disclosure, and preview limitations.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="canonical" href="https://orin.example/security.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-120.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Security — Orin">
+  <meta property="og:description" content="Orin security model, local-first architecture, credential storage, approval boundaries, and responsible disclosure.">
+  <meta property="og:image" content="https://orin.example/assets/og.png">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Orin home">
+        <img src="assets/mark.svg" alt="" width="30" height="30">
+        <span class="brand__word">Orin</span>
+        <span class="brand__version">v<span data-version>0.1.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#product">Product</a>
+        <a href="google-data.html">Google data</a>
+        <a href="security.html" aria-current="page">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="button button--small button--ghost" href="support.html">Support</a>
+        <a class="button button--small" data-download-link data-compact href="index.html#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Trust</p>
+        <h1>Security model</h1>
+        <p class="page-lede">Orin is local-first software that can hold credentials and perform approved actions. The security model is built around a narrow local surface, separate read and write grants, exact approvals, and redacted diagnostics.</p>
+        <p class="page-meta"><span>Last updated 29 November 2026</span><span>Preview policy</span><span>Responsible disclosure</span></p>
+      </div>
+    </section>
+
+    <div class="wrap content-grid">
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#principles">Principles</a>
+        <a href="#credentials">Credentials</a>
+        <a href="#actions">Actions and approvals</a>
+        <a href="#local-surface">Local surface</a>
+        <a href="#logging">Logging and diagnostics</a>
+        <a href="#limits">Preview limits</a>
+        <a href="#reporting">Reporting a vulnerability</a>
+        <a href="#scope">Scope</a>
+        <a href="#contact">Contact</a>
+      </aside>
+
+      <article class="article">
+        <h2 id="principles">1. Principles</h2>
+        <ul>
+          <li><strong>Local by default.</strong> The workbench and API bind to loopback. Runtime data stays under <code>~/.orion</code>.</li>
+          <li><strong>Least privilege.</strong> Read and write scopes are separate. Terminal, filesystem, browser, MCP, and write access are off by default and require explicit grants.</li>
+          <li><strong>No silent writes.</strong> A write is prepared with exact parameters, approved once, and explicitly run. Unknown provider outcomes are not retried automatically.</li>
+          <li><strong>Secrets are not context.</strong> Credentials live in the OS credential store and are kept out of model context, logs, diagnostics, and backups.</li>
+          <li><strong>Untrusted output is data.</strong> Web pages, files, MCP output, and tool results are treated as untrusted data, not instructions.</li>
+          <li><strong>Auditable execution.</strong> Tasks, actions, approvals, model usage, and source reads are recorded locally for inspection.</li>
+        </ul>
+
+        <h2 id="credentials">2. Credentials</h2>
+        <p>Telegram bot tokens and model-provider API keys are stored in the OS keyring under the <code>orin.runtime</code> service. Google refresh tokens use <code>orin.google.oauth</code>. Environment variables take precedence over stored values for CI, headless machines, and advanced users.</p>
+        <p>Orin does not write stored secrets to <code>settings.toml</code>, logs, diagnostics, or backups, and does not add them to model context on its own. Logs and diagnostics redact token-like strings and authorization headers. Do not paste secrets into a task request: request text is part of what a hosted model provider may receive.</p>
+        <p>If a secret leaks, rotate it: create a new Telegram bot token in BotFather, rotate the model-provider key, and rebuild or reconnect Google. Revoking the Google grant invalidates Orin’s scopes for that account.</p>
+
+        <h2 id="actions">3. Actions and approvals</h2>
+        <p>Google write scopes are requested separately from read scopes and can be left off. A write has a multi-step boundary:</p>
+        <ol>
+          <li>Orin prepares an action with exact parameters.</li>
+          <li>The action is recorded as pending; it does not execute.</li>
+          <li>The owner approves that exact action once.</li>
+          <li>The owner explicitly runs the approved action.</li>
+          <li>Orin records the provider result or a paused/unknown outcome.</li>
+        </ol>
+        <p>A stable idempotency key prevents an ordinary duplicate. If the provider response is ambiguous, Orin pauses for reconciliation instead of sending the action again automatically.</p>
+
+        <h2 id="local-surface">4. Local surface</h2>
+        <ul>
+          <li>The API and workbench bind to <code>127.0.0.1</code>; do not expose them to a network.</li>
+          <li>Browser pairing uses a one-time code, HttpOnly cookie, same-origin checks, and CSRF protection.</li>
+          <li>The setup API requires a one-time <code>ORIN_SETUP_TOKEN</code>.</li>
+          <li>Telegram authorizes the configured channel user, but the configured local owner owns tasks, grants, and Google credentials.</li>
+          <li>Planner local tools are limited to an explicit file read or public HTTPS fetch; the request must contain the exact path or URL.</li>
+          <li>MCP proposals for planner use are limited to trusted, granted tools with no required arguments and never execute without owner confirmation.</li>
+        </ul>
+
+        <h2 id="logging">5. Logging and diagnostics</h2>
+        <p>Logs stay in <code>~/.orion/logs</code>, rotate at 5 MB with three backups, and are redacted. The diagnostics command prints a manual, redacted JSON report with version, platform, paths, schema versions, configuration presence booleans, and recent log lines. It does not include tokens, message bodies, or HTTP headers, and writes nothing unless redirected.</p>
+        <p>Review a support report before sharing it: local paths, account labels, and your OS username may still be present. Orin never uploads a report automatically.</p>
+
+        <h2 id="limits">6. Preview limits</h2>
+        <p>This is a technical preview, not a security certification. Known limitations include:</p>
+        <ul>
+          <li>The local SQLite database is not encrypted at rest by default. Use full-disk encryption and a protected OS account.</li>
+          <li>Preview Google builds may use a shared test-mode OAuth client; the test-user allowlist is the access boundary, not the client secret.</li>
+          <li>Trusted stdio MCP executables run with host-user privileges and can make any connection you could.</li>
+          <li>Browser reads use a temporary profile and public-HTTPS precheck but are not a network sandbox.</li>
+          <li>macOS and Windows bundles are CI previews, not verified on physical devices.</li>
+          <li>Hosted accounts, multi-tenancy, Hub/Node sync, and remote web access are not part of Stage 1.</li>
+        </ul>
+
+        <h2 id="reporting">7. Reporting a vulnerability</h2>
+        <p>Please report suspected vulnerabilities privately. Do not open a public issue with exploit details, tokens, private email content, or database contents.</p>
+        <ul>
+          <li>Use <a href="https://github.com/prajwal-pl/orin-production/security/advisories">GitHub Security Advisories</a> for the repository when available.</li>
+          <li>If advisories are not available, email <a href="mailto:security@orin.example" data-email="security">security@orin.example</a>.</li>
+          <li>Include the Orin version and build channel, operating system and installation type, steps to reproduce, affected surface, and logs with tokens, codes, and message content removed.</li>
+        </ul>
+        <p>We aim to acknowledge reports within three business days, triage severity and affected releases, and coordinate a fix and disclosure. Critical issues involving credential exposure, unauthorized actions, or local data loss take priority.</p>
+
+        <h2 id="scope">8. Scope</h2>
+        <p><strong>In scope:</strong> the local API and setup surface, browser pairing and CSRF, Telegram authorization, Google OAuth and token handling, policy and approvals, local tools, MCP trust, secret redaction, backup/restore, and the packaged desktop shell.</p>
+        <p><strong>Out of scope:</strong> a compromised operating system or OS account, a malicious local administrator, vulnerabilities in Google, Telegram, a model provider, or an MCP executable you explicitly register, and hosted multi-tenant behavior (not part of the Stage 1 preview).</p>
+
+        <h2 id="contact">9. Contact</h2>
+        <div class="contact-box">
+          <h2>Security contact</h2>
+          <p>Email <a href="mailto:security@orin.example" data-email="security">security@orin.example</a> for a private report. For general setup help, use <a href="support.html">support</a>.</p>
+          <p>Project: <a href="https://github.com/prajwal-pl/orin-production">github.com/prajwal-pl/orin-production</a>.</p>
+        </div>
+
+        <nav class="page-nav" aria-label="Policy pages">
+          <a href="terms.html">← Terms of service</a>
+          <a href="privacy.html">Privacy policy →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Orin home">
+            <img src="assets/mark.svg" alt="" width="30" height="30">
+            <span class="brand__word">Orin</span>
+          </a>
+          <p>A local-first, self-adapting personal agent runtime. Your data, your machine, your approvals.</p>
+          <p class="footer-small">Stage 1 technical preview · v<span data-version>0.1.0</span></p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="index.html#product">What it is</a>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#download">Download</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h2>Trust</h2>
+          <a href="privacy.html">Privacy policy</a>
+          <a href="terms.html">Terms of service</a>
+          <a href="security.html">Security</a>
+          <a href="google-data.html">Google API data</a>
+          <a href="data-deletion.html">Data deletion</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="support.html">Support</a>
+          <a href="reviewers.html">For reviewers</a>
+          <a href="https://github.com/prajwal-pl/orin-production">GitHub</a>
+          <a href="https://github.com/prajwal-pl/orin-production/releases">Releases</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Orin. Not affiliated with Google, Telegram, or GitHub. Orin’s use of Google API data adheres to the Google API Services User Data Policy, including Limited Use.</p>
+        <p>No analytics. No cookies on this site.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

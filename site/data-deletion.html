@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data deletion — Orin</title>
+  <meta name="description" content="How to delete Orin local data, revoke Google access, remove Telegram credentials, and request deletion of website data.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="canonical" href="https://orin.example/data-deletion.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-120.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Data deletion — Orin">
+  <meta property="og:description" content="How to delete local Orin data, revoke Google access, remove Telegram credentials, and request deletion.">
+  <meta property="og:image" content="https://orin.example/assets/og.png">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Orin home">
+        <img src="assets/mark.svg" alt="" width="30" height="30">
+        <span class="brand__word">Orin</span>
+        <span class="brand__version">v<span data-version>0.1.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#product">Product</a>
+        <a href="google-data.html">Google data</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="button button--small button--ghost" href="support.html">Support</a>
+        <a class="button button--small" data-download-link data-compact href="index.html#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Trust</p>
+        <h1>Delete your data.</h1>
+        <p class="page-lede">Orin stores its runtime data on your machine. The project does not have a copy to delete, but you still need to remove local files, keyring entries, and connected-account grants. This page is the checklist.</p>
+        <p class="page-meta"><span>Last updated 29 November 2026</span><span>Local-first deletion</span><span>Google + Telegram revocation</span></p>
+      </div>
+    </section>
+
+    <div class="wrap content-grid">
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#quick">Quick checklist</a>
+        <a href="#google">Revoke Google</a>
+        <a href="#local">Delete local data</a>
+        <a href="#telegram">Telegram</a>
+        <a href="#backups">Backups and exports</a>
+        <a href="#website">Website data</a>
+        <a href="#request">Request help</a>
+      </aside>
+
+      <article class="article">
+        <h2 id="quick">Quick checklist</h2>
+        <ol>
+          <li>Disconnect and revoke Orin’s Google access, if connected.</li>
+          <li>Stop and uninstall the desktop app.</li>
+          <li>Delete <code>~/.orion</code>.</li>
+          <li>Remove Orin’s entries from the OS keyring.</li>
+          <li>Delete or rotate the Telegram bot token and remove the bot from your account if you no longer use it.</li>
+          <li>Delete any backups you created.</li>
+        </ol>
+        <div class="callout">
+          <span class="callout__label">NO SERVER COPY</span>
+          <p>The project does not operate a hosted Orin account, database, or sync service. Deleting local files removes Orin’s copy. Google, Telegram, and your model provider may retain their own copies under their policies.</p>
+        </div>
+
+        <h2 id="google">Revoke Google access</h2>
+        <p>Deleting local files does not revoke the OAuth grant. Revoke it in both places if you want a complete disconnect:</p>
+        <ol>
+          <li>In the Orin workbench, disconnect the Google capability. If available, use the revoke option so Orin asks Google to invalidate the grant.</li>
+          <li>Open <a href="https://myaccount.google.com/permissions">Google Account permissions</a>, select Orin, and remove access.</li>
+          <li>If you used the OAuth CLI, run the disconnect command with <code>--revoke-google</code> for the relevant source.</li>
+        </ol>
+        <p>Revoking access prevents future API calls. It does not delete Google data itself; use Google’s controls for your Gmail, Drive, and Calendar content.</p>
+
+        <h2 id="local">Delete local data</h2>
+        <p>Quit Orin and its runtime first. Then remove the local data directory:</p>
+        <pre><code>rm -rf ~/.orion</code></pre>
+        <p>This removes the main and companion SQLite databases, checkpoints, artifacts, skills, non-secret settings, logs, and any local backups stored inside the directory. If you created backups elsewhere, delete those separately.</p>
+        <p>Remove the keyring entries for <code>orin.runtime</code> and <code>orin.google.oauth</code> using your OS credential manager. On Linux, use the Secret Service / GNOME Keyring or KWallet interface that your desktop provides. Removing the files without removing the keyring entries can leave credentials behind.</p>
+        <p>Then uninstall the desktop package with your OS package manager or application uninstaller.</p>
+
+        <h2 id="telegram">Telegram</h2>
+        <ul>
+          <li>If you no longer want the bot, delete it in <a href="https://t.me/BotFather">BotFather</a>.</li>
+          <li>If you want to keep the bot but stop this installation, rotate its token in BotFather and update any other Orin copy.</li>
+          <li>Remove the bot from your Telegram chat list if desired. Telegram retains message history under its own policies.</li>
+        </ul>
+
+        <h2 id="backups">Backups and exports</h2>
+        <p>Before deleting, export any memory you want to keep through the workbench or local API. Backups are archives you create; they are not uploaded by Orin. Delete every copy you stored in cloud drives, external disks, or another machine.</p>
+        <p>If you shared a diagnostics report or screenshot, remember that it may contain local paths, account labels, or redacted traces. Delete those files from wherever you sent them.</p>
+
+        <h2 id="website">Website data</h2>
+        <p>This website is static. It has no account system, no analytics, and no tracking cookies, so there is no Orin website profile to delete. The hosting provider may keep standard server logs (IP address, user agent, requested URL) for security and operations under its own retention policy. Contact the host if you need those logs removed.</p>
+
+        <h2 id="request">Request help</h2>
+        <div class="contact-box">
+          <h2>Deletion questions</h2>
+          <p>If you believe the project holds data about you, or you need help with a deletion request relating to this website, email <a href="mailto:privacy@orin.example" data-email="privacy">privacy@orin.example</a>. Describe the request without including tokens, private email content, or database files.</p>
+          <p>For a security issue, use the <a href="security.html">security policy</a> instead of a public issue. For setup help, see <a href="support.html">support</a>.</p>
+        </div>
+
+        <nav class="page-nav" aria-label="Policy pages">
+          <a href="privacy.html">← Privacy policy</a>
+          <a href="google-data.html">Google API data →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Orin home">
+            <img src="assets/mark.svg" alt="" width="30" height="30">
+            <span class="brand__word">Orin</span>
+          </a>
+          <p>A local-first, self-adapting personal agent runtime. Your data, your machine, your approvals.</p>
+          <p class="footer-small">Stage 1 technical preview · v<span data-version>0.1.0</span></p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="index.html#product">What it is</a>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#download">Download</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h2>Trust</h2>
+          <a href="privacy.html">Privacy policy</a>
+          <a href="terms.html">Terms of service</a>
+          <a href="security.html">Security</a>
+          <a href="google-data.html">Google API data</a>
+          <a href="data-deletion.html">Data deletion</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="support.html">Support</a>
+          <a href="reviewers.html">For reviewers</a>
+          <a href="https://github.com/prajwal-pl/orin-production">GitHub</a>
+          <a href="https://github.com/prajwal-pl/orin-production/releases">Releases</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Orin. Not affiliated with Google, Telegram, or GitHub. Orin’s use of Google API data adheres to the Google API Services User Data Policy, including Limited Use.</p>
+        <p>No analytics. No cookies on this site.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

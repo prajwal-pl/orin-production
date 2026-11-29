@@ -55,6 +55,11 @@ account, no remote access, and no auto-update.
   friendly summaries. The precise slash commands remain available. The bot runs
   only while the local service process is alive and accepts one configured
   owner.
+- **Public preview site.** A separate, build-free static `site/` directory with
+  an OS-aware Linux/macOS/Windows download homepage, privacy policy, terms,
+  security and support pages, Google API scope and Limited Use disclosure,
+  data-deletion instructions, and a Google OAuth reviewer guide. Deployment and
+  the Google Cloud verification checklist are documented in `site/README.md`.
 - **Web workbench.** A static Next.js export served by the same FastAPI process:
   terminal one-time pairing, HttpOnly session cookies, CSRF checks, task-first
   layout, task and usage views, memory and skill management, connections,

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — Orin</title>
+  <meta name="description" content="Install Orin from a desktop package or source, run setup, connect Google and Telegram, use approval-gated actions, and remove local data.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="canonical" href="https://orin.example/docs.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-120.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Documentation — Orin">
+  <meta property="og:description" content="Install Orin, run setup, connect Google and Telegram, use approved actions, and remove local data.">
+  <meta property="og:image" content="https://orin.example/assets/og.png">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Orin home">
+        <img src="assets/mark.svg" alt="" width="30" height="30">
+        <span class="brand__word">Orin</span>
+        <span class="brand__version">v<span data-version>0.1.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#product">Product</a>
+        <a href="google-data.html">Google data</a>
+        <a href="security.html">Security</a>
+        <a href="docs.html" aria-current="page">Docs</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="button button--small button--ghost" href="support.html">Support</a>
+        <a class="button button--small" data-download-link data-compact href="index.html#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Documentation</p>
+        <h1>From download to first task.</h1>
+        <p class="page-lede">Orin is a desktop runtime, a local workbench, and an optional Telegram channel. This guide covers the preview path. The repository has the complete reference and troubleshooting notes.</p>
+        <p class="page-meta"><span>Orin 0.1.0 preview</span><span>Linux verified</span><span>macOS + Windows preview</span></p>
+      </div>
+    </section>
+
+    <div class="wrap content-grid">
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#requirements">Requirements</a>
+        <a href="#install">Install</a>
+        <a href="#source">Run from source</a>
+        <a href="#setup">Setup wizard</a>
+        <a href="#models">Models</a>
+        <a href="#google">Connect Google</a>
+        <a href="#telegram">Connect Telegram</a>
+        <a href="#tasks">Use cases</a>
+        <a href="#approvals">Approvals</a>
+        <a href="#data">Data and backups</a>
+        <a href="#uninstall">Uninstall</a>
+        <a href="#limits">Limits</a>
+        <a href="#more">More docs</a>
+      </aside>
+
+      <article class="article">
+        <h2 id="requirements">Requirements</h2>
+        <ul>
+          <li><strong>Desktop:</strong> Linux x86_64 (verified), macOS (preview), or Windows 10+ (preview).</li>
+          <li><strong>Source install:</strong> Python 3.14 and <code>uv</code>.</li>
+          <li><strong>Model:</strong> a hosted OpenAI-compatible provider, or local <a href="https://ollama.com/">Ollama</a> for inference that stays on your machine.</li>
+          <li><strong>Optional:</strong> a Telegram bot for chat access and Google OAuth credentials for Gmail, Calendar, and Drive.</li>
+        </ul>
+        <p>The desktop package includes the Python runtime and the local workbench. Do not expose the local port; Orin is designed to bind to <code>127.0.0.1</code>.</p>
+
+        <h2 id="install">Install a desktop package</h2>
+        <ol>
+          <li>Open the <a href="index.html#download">download section</a> and choose your OS.</li>
+          <li>Linux: install the Debian package with <code>sudo apt install ./Orin_0.1.0_amd64.deb</code>.</li>
+          <li>macOS and Windows: install the preview bundle. These builds are unsigned; allow the app in your OS security settings only if you trust the release source.</li>
+          <li>Launch Orin. The desktop launcher starts the local runtime and opens setup. The launcher prints a one-time pairing code for the workbench.</li>
+        </ol>
+        <p>If you use the macOS or Windows preview, report platform-specific issues with the exact build filename and OS version. Do not assume the Linux behavior is identical.</p>
+
+        <h2 id="source">Run from source</h2>
+        <p>Clone the repository, then:</p>
+        <pre><code>uv sync
+uv run python -m orchestration.interfaces.service</code></pre>
+        <p>The service starts the local API, the exported workbench, and optional Telegram polling. For the standalone control center, use:</p>
+        <pre><code>uv run python -m orchestration.interfaces.control_center</code></pre>
+        <p>The terminal prints a one-time browser pairing code. Restarting issues a new code. Set <code>ORIN_API_TOKEN</code> for API clients and <code>ORIN_SETUP_TOKEN</code> for the setup API. See the repository README for the complete environment reference.</p>
+
+        <h2 id="setup">Setup wizard</h2>
+        <p>The <code>/setup</code> wizard validates your model, captures the Telegram owner, connects Google with per-capability consent, optionally grants prepared write actions, and marks setup complete. It is gated by <code>ORIN_SETUP_TOKEN</code>; the desktop launcher generates it, while source installs must set it explicitly.</p>
+        <p>Non-secret settings live in <code>~/.orion/config/settings.toml</code>. Application secrets live in the OS keyring under <code>orin.runtime</code>. Environment variables remain the highest-precedence override. A desktop launch has no repository working directory, so Orin resolves credentials from <code>ORIN_ENV_FILE</code>, the current directory, <code>~/.orion/config/.env</code>, or the source checkout.</p>
+
+        <h2 id="models">Models</h2>
+        <p><code>ORIN_MODEL</code> selects the primary model. <code>ORIN_FALLBACK_MODEL</code> optionally selects a backup. The preview defaults to a free OpenRouter model; set a model you have quota for. For local inference:</p>
+        <pre><code>ORIN_MODEL=ollama:qwen2.5:0.5b
+ORIN_FALLBACK_MODEL=</code></pre>
+        <p>Ollama uses native JSON-schema output. The runtime records model health, observed token usage, and task budget state; unknown quota remains explicit rather than inferred. Read workflows can fall back to deterministic local summaries when inference is unavailable.</p>
+
+        <h2 id="google">Connect Google</h2>
+        <ol>
+          <li>Open the setup wizard or workbench and choose the Google capability you want: Gmail, Calendar, or Drive.</li>
+          <li>Authorize the requested scopes in your system browser. Orin uses a desktop OAuth flow with PKCE and a loopback redirect.</li>
+          <li>Read scopes are requested first. Write scopes are separate and optional.</li>
+          <li>For writes, prepare an action in Telegram or the workbench, review the exact parameters, approve it, then run it.</li>
+        </ol>
+        <p>Preview builds may use a shared test-mode OAuth client; testers must be on the Google test-user allowlist. Test-mode refresh tokens can expire after seven days. Reconnect with the workbench or:</p>
+        <pre><code>uv run python -m orchestration.integrations.google_oauth gmail --owner local
+uv run python -m orchestration.integrations.google_oauth calendar --owner local
+uv run python -m orchestration.integrations.google_oauth drive --owner local</code></pre>
+        <p>Add <code>--revoke-google</code> to revoke the grant at Google when disconnecting. The full scope list is on the <a href="google-data.html">Google data page</a>.</p>
+
+        <h2 id="telegram">Connect Telegram</h2>
+        <ol>
+          <li>Create a bot with <a href="https://t.me/BotFather">BotFather</a> and copy its token.</li>
+          <li>Add the token to the setup wizard or your local environment. Set the Telegram user ID that is allowed to talk to the bot.</li>
+          <li>Start the runtime. The bot answers only the configured owner.</li>
+          <li>Use friendly requests such as “what can you do?”, “check my last 3 emails”, or “prepare me for my next meeting”.</li>
+        </ol>
+        <p>Only one poller may run per bot token. If you see <code>409 Conflict</code>, stop another Orin copy using the same token. Telegram message contents pass through Telegram’s servers; see the <a href="privacy.html">privacy policy</a>.</p>
+
+        <h2 id="tasks">Use cases</h2>
+        <ul>
+          <li><strong>Inbox triage:</strong> unread Gmail headers, recent messages, or a short inbox summary.</li>
+          <li><strong>Daily briefing:</strong> Calendar, Gmail, Drive, and GitHub items with source links and missing-source disclosure.</li>
+          <li><strong>Meeting prep:</strong> the next event, attendees, and relevant recent messages.</li>
+          <li><strong>Follow-ups:</strong> a deterministic queue from recent messages and events.</li>
+          <li><strong>Approved actions:</strong> prepare a calendar event, an email, or a Drive folder, then approve and run it.</li>
+          <li><strong>Memory and skills:</strong> inspect, correct, export, and delete owner-scoped memory; inspect skill versions and activation history.</li>
+        </ul>
+
+        <h2 id="approvals">Approvals</h2>
+        <p>A prepared action is not execution. The review shows exact parameters; approval is single-use; “run” is a separate explicit step. Unknown provider outcomes are paused for reconciliation rather than retried blindly. You can review the action history in the workbench or through the local API.</p>
+        <p>Read-only requests never need a write approval. If you only want summaries, do not grant write scopes.</p>
+
+        <h2 id="data">Data and backups</h2>
+        <ul>
+          <li>Runtime data: <code>~/.orion/database</code> and companion SQLite files.</li>
+          <li>Skills and artifacts: <code>~/.orion/skills</code> and <code>~/.orion/database/artifacts</code>.</li>
+          <li>Settings: <code>~/.orion/config/settings.toml</code> (mode 0600).</li>
+          <li>Logs: <code>~/.orion/logs/orin.log</code>, rotated and redacted.</li>
+        </ul>
+        <p>Create a local backup with <code>uv run python -m orchestration.backup</code>. Backups contain databases, skills, artifacts, and non-secret settings; they exclude secrets and logs. Store the archive somewhere you trust. The database is not encrypted at rest by default; use full-disk encryption.</p>
+
+        <h2 id="uninstall">Uninstall and delete local data</h2>
+        <ol>
+          <li>Quit Orin and stop its runtime.</li>
+          <li>Revoke Orin’s Google access at <a href="https://myaccount.google.com/permissions">Google Account permissions</a> if you connected Google.</li>
+          <li>Remove the Telegram bot or rotate its token in BotFather if you no longer use it.</li>
+          <li>Delete <code>~/.orion</code> and remove the Orin keyring entries.</li>
+          <li>Uninstall the desktop package.</li>
+        </ol>
+        <p>See <a href="data-deletion.html">data deletion</a> for a step-by-step checklist.</p>
+
+        <h2 id="limits">Preview limits</h2>
+        <ul>
+          <li>Single owner; no hosted accounts, multi-tenancy, billing, or team spaces.</li>
+          <li>No mobile app; Telegram is the mobile interface.</li>
+          <li>Linux verified; macOS and Windows are CI previews.</li>
+          <li>Google access uses a test-mode client until public verification.</li>
+          <li>Optional adapters such as Notion, Todoist, Slack, and Microsoft Graph have not been live-verified.</li>
+          <li>Hub/Node distributed execution, neural embeddings, and general skill synthesis are future work.</li>
+        </ul>
+
+        <h2 id="more">More documentation</h2>
+        <ul>
+          <li><a href="https://github.com/prajwal-pl/orin-production/blob/main/README.md">Repository README</a></li>
+          <li><a href="https://github.com/prajwal-pl/orin-production/blob/main/docs/QUICKSTART.md">Quickstart</a></li>
+          <li><a href="https://github.com/prajwal-pl/orin-production/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></li>
+          <li><a href="https://github.com/prajwal-pl/orin-production/blob/main/docs/PRIVACY.md">Privacy notes</a></li>
+          <li><a href="https://github.com/prajwal-pl/orin-production/blob/main/docs/THREAT_MODEL.md">Threat model</a></li>
+          <li><a href="https://github.com/prajwal-pl/orin-production/blob/main/TODO.md">Roadmap and known gaps</a></li>
+        </ul>
+
+        <nav class="page-nav" aria-label="Help pages">
+          <a href="support.html">Support →</a>
+          <a href="google-data.html">Google API data →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Orin home">
+            <img src="assets/mark.svg" alt="" width="30" height="30">
+            <span class="brand__word">Orin</span>
+          </a>
+          <p>A local-first, self-adapting personal agent runtime. Your data, your machine, your approvals.</p>
+          <p class="footer-small">Stage 1 technical preview · v<span data-version>0.1.0</span></p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="index.html#product">What it is</a>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#download">Download</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h2>Trust</h2>
+          <a href="privacy.html">Privacy policy</a>
+          <a href="terms.html">Terms of service</a>
+          <a href="security.html">Security</a>
+          <a href="google-data.html">Google API data</a>
+          <a href="data-deletion.html">Data deletion</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="support.html">Support</a>
+          <a href="reviewers.html">For reviewers</a>
+          <a href="https://github.com/prajwal-pl/orin-production">GitHub</a>
+          <a href="https://github.com/prajwal-pl/orin-production/releases">Releases</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Orin. Not affiliated with Google, Telegram, or GitHub. Orin’s use of Google API data adheres to the Google API Services User Data Policy, including Limited Use.</p>
+        <p>No analytics. No cookies on this site.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms of service — Orin</title>
+  <meta name="description" content="Terms for using the Orin technical preview, website, desktop application, connected accounts, and approved actions.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="canonical" href="https://orin.example/terms.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-120.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Terms of service — Orin">
+  <meta property="og:description" content="Terms for using the Orin technical preview, website, desktop application, connected accounts, and approved actions.">
+  <meta property="og:image" content="https://orin.example/assets/og.png">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Orin home">
+        <img src="assets/mark.svg" alt="" width="30" height="30">
+        <span class="brand__word">Orin</span>
+        <span class="brand__version">v<span data-version>0.1.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#product">Product</a>
+        <a href="google-data.html">Google data</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="button button--small button--ghost" href="support.html">Support</a>
+        <a class="button button--small" data-download-link data-compact href="index.html#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Trust</p>
+        <h1>Terms of service</h1>
+        <p class="page-lede">These terms govern the Orin website and the 0.1.0 technical preview. Orin is experimental software that can access connected accounts and perform approved actions. Please read the limits before installing it.</p>
+        <p class="page-meta"><span>Effective 29 November 2026</span><span>Applies to Orin 0.1.0 preview</span><span>Website and desktop app</span></p>
+      </div>
+    </section>
+
+    <div class="wrap content-grid">
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#acceptance">Acceptance</a>
+        <a href="#preview">Preview software</a>
+        <a href="#accounts">Your accounts</a>
+        <a href="#actions">Approved actions</a>
+        <a href="#acceptable-use">Acceptable use</a>
+        <a href="#data">Your data</a>
+        <a href="#third-party">Third-party services</a>
+        <a href="#no-warranty">No warranty</a>
+        <a href="#liability">Limitation of liability</a>
+        <a href="#indemnity">Indemnity</a>
+        <a href="#changes">Changes and termination</a>
+        <a href="#law">Governing law</a>
+        <a href="#contact">Contact</a>
+      </aside>
+
+      <article class="article">
+        <h2 id="acceptance">1. Acceptance</h2>
+        <p>By downloading, installing, or using Orin, or by using this website, you agree to these terms. If you do not agree, do not use Orin. If you use Orin for an organization, you represent that you have authority to accept these terms for that organization.</p>
+
+        <h2 id="preview">2. Preview software</h2>
+        <p>Orin 0.1.0 is a technical preview. Features can change, break, or be removed without notice. The Linux package is the verified Stage 1 target; macOS and Windows packages are CI previews and have not been verified on physical devices. Do not rely on Orin for irreversible, safety-critical, legal, medical, financial, or employment decisions.</p>
+        <p>The source code and release notes are available in the repository. No license to the Orin source code is granted by these terms beyond the rights explicitly stated in the repository’s license file, if one is added. These terms govern the distributed application and this website.</p>
+
+        <h2 id="accounts">3. Your accounts and credentials</h2>
+        <p>You are responsible for the accounts you connect, the scopes you grant, and the security of the machine where Orin runs. Keep your OS account, Telegram bot token, model-provider keys, and Google credentials private. You must have the right to connect any account you use with Orin.</p>
+        <p>Orin stores credentials in the operating system keyring. If a credential is exposed, rotate it and revoke the relevant grant. You are responsible for any actions performed with credentials you have connected.</p>
+
+        <h2 id="actions">4. Prepared actions and approvals</h2>
+        <p>Orin separates read access from write access. A write may be prepared as an action with exact parameters; it does not run until you approve it and explicitly run the approved action. Review the recipient, event, folder, and timing before approving.</p>
+        <p>Approving an action does not guarantee that the external provider will accept it. Orin records the observed outcome and may pause on an unknown outcome instead of retrying automatically. You are responsible for reconciling an action in the provider if Orin reports an unknown result.</p>
+
+        <h2 id="acceptable-use">5. Acceptable use</h2>
+        <p>You may not use Orin to:</p>
+        <ul>
+          <li>violate law, privacy rights, intellectual-property rights, or contractual obligations;</li>
+          <li>access an account or system without authorization;</li>
+          <li>send spam, harassment, malware, or deceptive messages;</li>
+          <li>evade rate limits, security controls, or provider terms;</li>
+          <li>make automated decisions in high-impact domains without qualified human review;</li>
+          <li>interfere with the project, its releases, or other users.</li>
+        </ul>
+        <p>You must comply with the terms of Google, Telegram, GitHub, your model provider, and any MCP executable or service you connect.</p>
+
+        <h2 id="data">6. Your data</h2>
+        <p>You retain ownership of the data you put into Orin and the data Orin accesses on your behalf. The project does not claim ownership of your local runtime data. You are responsible for backups, retention, export, and deletion. See the <a href="privacy.html">privacy policy</a> and <a href="data-deletion.html">data deletion page</a>.</p>
+        <p>If you provide feedback or a support report, you grant the project permission to use it to respond and improve Orin. Do not include secrets, private email content, or database contents in a report.</p>
+
+        <h2 id="third-party">7. Third-party services</h2>
+        <p>Orin connects to third-party services that are not controlled by the project. Your use of Google, Telegram, GitHub, model providers, MCP executables, and public websites is governed by their terms and privacy policies. The project is not responsible for their availability, outputs, retention, or security.</p>
+        <p>Orin is not affiliated with or endorsed by Google, Telegram, GitHub, OpenRouter, Ollama, or any other provider named on this site.</p>
+
+        <h2 id="no-warranty">8. No warranty</h2>
+        <p>To the maximum extent permitted by law, Orin and this website are provided “as is” and “as available,” without warranties of any kind, express or implied, including warranties of merchantability, fitness for a particular purpose, title, non-infringement, accuracy, or uninterrupted operation. The project does not warrant that Orin will be error-free, secure, or suitable for your use case.</p>
+
+        <h2 id="liability">9. Limitation of liability</h2>
+        <p>To the maximum extent permitted by law, the project maintainer and contributors will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of profits, revenue, data, goodwill, or business opportunity, arising from or related to Orin or this website. Where liability cannot be excluded, the aggregate liability will not exceed the amount you paid for Orin in the twelve months before the claim, or the equivalent of one hundred US dollars if you paid nothing.</p>
+        <p>Some jurisdictions do not allow certain exclusions or limitations; those limitations apply only to the extent permitted.</p>
+
+        <h2 id="indemnity">10. Indemnity</h2>
+        <p>You agree to indemnify and hold harmless the project maintainer and contributors from claims, damages, liabilities, and expenses arising from your use of Orin, your connected accounts, your content, or your violation of these terms or third-party terms, except to the extent caused by the project’s willful misconduct.</p>
+
+        <h2 id="changes">11. Changes and termination</h2>
+        <p>We may update these terms as the preview changes. The effective date will change, and material changes will be noted in release notes. Continued use after an update means you accept the revised terms.</p>
+        <p>You may stop using Orin at any time by uninstalling it and deleting local data. We may suspend or discontinue the website or preview distribution at any time. Sections that by their nature should survive termination will survive.</p>
+
+        <h2 id="law">12. Governing law</h2>
+        <p>These terms are governed by the laws applicable where the project maintainer resides, without regard to conflict-of-law principles. Before filing a claim, you agree to try to resolve the dispute informally by contacting <a href="mailto:hello@orin.example" data-email="contact">hello@orin.example</a>. Nothing in these terms limits mandatory consumer rights in your jurisdiction.</p>
+
+        <h2 id="contact">13. Contact</h2>
+        <div class="contact-box">
+          <h2>Questions about these terms</h2>
+          <p>Email <a href="mailto:hello@orin.example" data-email="contact">hello@orin.example</a> or open a non-sensitive issue in the repository.</p>
+          <p>Security reports should use the <a href="security.html">security policy</a>, not a public issue.</p>
+        </div>
+
+        <nav class="page-nav" aria-label="Policy pages">
+          <a href="privacy.html">← Privacy policy</a>
+          <a href="security.html">Security →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Orin home">
+            <img src="assets/mark.svg" alt="" width="30" height="30">
+            <span class="brand__word">Orin</span>
+          </a>
+          <p>A local-first, self-adapting personal agent runtime. Your data, your machine, your approvals.</p>
+          <p class="footer-small">Stage 1 technical preview · v<span data-version>0.1.0</span></p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="index.html#product">What it is</a>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#download">Download</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h2>Trust</h2>
+          <a href="privacy.html">Privacy policy</a>
+          <a href="terms.html">Terms of service</a>
+          <a href="security.html">Security</a>
+          <a href="google-data.html">Google API data</a>
+          <a href="data-deletion.html">Data deletion</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="support.html">Support</a>
+          <a href="reviewers.html">For reviewers</a>
+          <a href="https://github.com/prajwal-pl/orin-production">GitHub</a>
+          <a href="https://github.com/prajwal-pl/orin-production/releases">Releases</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Orin. Not affiliated with Google, Telegram, or GitHub. Orin’s use of Google API data adheres to the Google API Services User Data Policy, including Limited Use.</p>
+        <p>No analytics. No cookies on this site.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -192,6 +192,7 @@ and external tester validation remain open.
 | `evaluation/suites/` | Benchmark, learning, and cross-source scenarios |
 | `web/app`, `web/components`, `web/lib`, `web/styles` | Static Next.js pages, views, typed API client, and visual tokens |
 | `web/DESIGN.md` | Interface decisions and research references |
+| `site/` | Deployable static public landing site, OS-aware downloads, policies, Google API disclosure, reviewer guide |
 | `desktop/` | Tauri launcher, setup window, bundled Python sidecar build, native package |
 | `docs/` | Preview quickstart, troubleshooting, privacy, threat model, Google test users |
 | `.github/workflows/ci.yml` | Python, web, and preview desktop build matrix |
@@ -271,7 +272,11 @@ and `ORIN_GITHUB_ALLOWED_USERS` for the GitHub notifications capability. The
 GitHub token must be a classic personal access token with `notifications` scope.
 Set `ORIN_API_TOKEN` for the local API. See README for complete commands and
 configuration. Use `uv run python -m pytest -q` for credential-free tests and
-build the UI with `cd web && npm ci && npm run build`. Start the combined local
+build the UI with `cd web && npm ci && npm run build`. The deployable public
+landing page is static under `site/`; preview it with
+`python3 -m http.server 8080 --directory site` and deploy the directory contents
+as the document root. See `site/README.md` for the Google verification checklist.
+Start the combined local
 server with `uv run python -m orchestration.interfaces.control_center` from the project root.
 The terminal prints a one-time pairing code; restarting issues a new code.
 Use
