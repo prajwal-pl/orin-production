@@ -17,9 +17,9 @@ window.ORIN_SITE_CONFIG = Object.freeze({
     }),
     macos: Object.freeze({
       name: "macOS",
-      url: "https://github.com/prajwal-pl/orin-production/releases/latest/download/Orin_0.1.0_universal.dmg",
-      filename: "Orin_0.1.0_universal.dmg",
-      detail: "Preview · check release notes for architecture"
+      url: "https://github.com/prajwal-pl/orin-production/releases/latest/download/Orin_0.1.0_aarch64.dmg",
+      filename: "Orin_0.1.0_aarch64.dmg",
+      detail: "Apple silicon · CI preview"
     }),
     windows: Object.freeze({
       name: "Windows",

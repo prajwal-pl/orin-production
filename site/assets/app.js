@@ -39,7 +39,7 @@
       return "Linux detected · x86_64 .deb package";
     }
     if (os === "macos") {
-      return "macOS detected · .dmg preview package";
+      return "macOS detected · Apple silicon .dmg preview";
     }
     if (os === "windows") {
       return "Windows detected · x64 installer";

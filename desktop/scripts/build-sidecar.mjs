@@ -16,6 +16,7 @@ const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 execFileSync(npm, ["run", "build"], {
   cwd: resolve(root, "web"),
   stdio: "inherit",
+  shell: process.platform === "win32",
 });
 
 const pyInstallerArgs = [

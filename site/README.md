@@ -89,10 +89,10 @@ The meta tag is in `index.html`; keep it in place so Search Console ownership re
 | OS | Asset |
 |---|---|
 | Linux | `Orin_0.1.0_amd64.deb` |
-| macOS | `Orin_0.1.0_universal.dmg` (target name; use the actual CI architecture, or build a universal DMG) |
+| macOS | `Orin_0.1.0_aarch64.dmg` (Apple silicon CI preview) |
 | Windows | `Orin_0.1.0_x64-setup.exe` |
 
-Publish those exact names in the release, or update the URLs and filenames. The CI macOS job currently produces the runner architecture, not necessarily a universal binary; do not label it universal unless the release actually contains both architectures. The homepage detects the visitor's OS and points the primary button and matching card at the correct asset. It does not auto-download on page load.
+Publish those exact names in the release, or update the URLs and filenames. The CI macOS job currently produces an Apple silicon DMG. Build and publish a universal DMG before claiming Intel support. The homepage detects the visitor's OS and points the primary button and matching card at the correct asset. It does not auto-download on page load.
 
 The Linux build is the verified Stage 1 target. macOS and Windows are CI previews; keep the preview labels honest until physical-device validation is complete.
 
