@@ -13,15 +13,15 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from orchestration.google_oauth import disconnect as disconnect_google, has_refresh_token, refreshed_access_token
-from orchestration.google_writes import WRITE_SOURCES
-from orchestration.integrations import MissingCredential, SOURCES, authorize_source, connected_sources
-from orchestration.local_tools import IsolatedBrowser, ScopedFileSystem, ScopedTerminal
-from orchestration.policy import PolicyDenied
+from orchestration.integrations.google_oauth import disconnect as disconnect_google, has_refresh_token, refreshed_access_token
+from orchestration.integrations.google_writes import WRITE_SOURCES
+from orchestration.integrations.sources import MissingCredential, SOURCES, authorize_source, connected_sources
+from orchestration.autonomy.local_tools import IsolatedBrowser, ScopedFileSystem, ScopedTerminal
+from orchestration.autonomy.policy import PolicyDenied
 from orchestration.runtime import Runtime
-from orchestration.store import database_path
-from orchestration.web_assets import attach_web_assets
-from orchestration.web_auth import COOKIE_NAME, SESSION_SECONDS, web_auth
+from orchestration.core.store import database_path
+from orchestration.interfaces.web_assets import attach_web_assets
+from orchestration.interfaces.web_auth import COOKIE_NAME, SESSION_SECONDS, web_auth
 
 app = FastAPI(title="Orin", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])

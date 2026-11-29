@@ -3,7 +3,8 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
-from orchestration import api, runtime
+from orchestration import runtime
+from orchestration.interfaces import api
 from orchestration.runtime import Runtime
 
 
@@ -58,8 +59,8 @@ async def test_duplicate_submission_and_session_ownership(local_db):
 
 
 def test_authenticated_api_task_flow(local_db, monkeypatch):
-    from orchestration import nodes
-    from orchestration.schema import Classification
+    from orchestration.prototype import nodes
+    from orchestration.core.schema import Classification
 
     async def classify_other(role, message):
         return Classification(type="other", intent="unsupported", arguments={})
@@ -83,7 +84,7 @@ def test_authenticated_api_task_flow(local_db, monkeypatch):
 @pytest.mark.asyncio
 async def test_github_fetch_uses_unread_endpoint_and_redacts_token(monkeypatch):
     import httpx
-    from orchestration import github
+    from orchestration.integrations import github
 
     monkeypatch.setenv("GITHUB_TOKEN", "test-secret")
     requests = []
@@ -135,7 +136,7 @@ async def test_orphaned_running_task_can_resume(local_db, monkeypatch):
 @pytest.mark.asyncio
 async def test_telegram_github_notifications_entry_point(local_db, monkeypatch):
     from types import SimpleNamespace
-    from orchestration import bot
+    from orchestration.interfaces.telegram import bot
 
     monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", "123")
     monkeypatch.setenv("ORIN_GITHUB_ALLOWED_USERS", "123")
@@ -155,8 +156,8 @@ async def test_telegram_github_notifications_entry_point(local_db, monkeypatch):
 
 
 def test_api_event_reconnect(local_db, monkeypatch):
-    from orchestration import nodes
-    from orchestration.schema import Classification
+    from orchestration.prototype import nodes
+    from orchestration.core.schema import Classification
 
     async def classify_other(role, message):
         return Classification(type="other", intent="unsupported", arguments={})
@@ -176,7 +177,7 @@ def test_api_event_reconnect(local_db, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_cli_uses_shared_runtime(local_db, monkeypatch, capsys):
-    from orchestration import cli
+    from orchestration.interfaces import cli
 
     monkeypatch.setenv("ORIN_GITHUB_ALLOWED_USERS", "local")
     monkeypatch.setattr(runtime, "fetch_notifications", AsyncMock(return_value=[]))
@@ -187,7 +188,7 @@ async def test_cli_uses_shared_runtime(local_db, monkeypatch, capsys):
 @pytest.mark.asyncio
 async def test_provider_result_normalizes_usage(monkeypatch):
     from types import SimpleNamespace
-    from orchestration import agents
+    from orchestration.core import agents
 
     fake = SimpleNamespace(ainvoke=AsyncMock(return_value={
         "structured_response": {"type": "other", "intent": "test", "arguments": {}},
@@ -203,14 +204,14 @@ async def test_provider_result_normalizes_usage(monkeypatch):
 
 
 def test_ollama_backend_can_be_constructed():
-    from orchestration.agents import build_agent
+    from orchestration.core.agents import build_agent
 
     assert build_agent("classifier", "ollama:llama3.2") is not None
 
 @pytest.mark.asyncio
 async def test_telegram_resume_command_after_checkpoint(local_db, monkeypatch):
     from types import SimpleNamespace
-    from orchestration import bot
+    from orchestration.interfaces.telegram import bot
 
     monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", "123")
     monkeypatch.setenv("ORIN_GITHUB_ALLOWED_USERS", "123")

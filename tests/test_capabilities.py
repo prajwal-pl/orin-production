@@ -5,7 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from orchestration import bot, runtime
+from orchestration import runtime
+from orchestration.interfaces.telegram import bot
 from orchestration.runtime import Runtime, capability_help, task_kind
 
 

@@ -8,9 +8,9 @@ import tempfile
 from pathlib import Path
 from uuid import uuid4
 
-from orchestration.github import summarize_notifications
-from orchestration.integrations import SOURCES, summarize_evidence
-from orchestration.store import TaskStore
+from orchestration.integrations.github import summarize_notifications
+from orchestration.integrations.sources import SOURCES, summarize_evidence
+from orchestration.core.store import TaskStore
 
 SKILL_NAME = "github_notifications_priority"
 PERMISSIONS = ("github:notifications",)
@@ -78,7 +78,7 @@ def render_briefing(procedure: dict, kind: str) -> str:
 
 def evaluate_procedure(procedure: dict) -> dict:
     """Regression fixtures plus a held-out crowded security-alert inbox."""
-    path = Path(__file__).resolve().parents[1] / "evaluation" / "fixtures" / "v1.json"
+    path = Path(__file__).resolve().parents[2] / "evaluation" / "fixtures" / "v1.json"
     cases = json.loads(path.read_text())["cases"]
     learning_path = path.with_name("learning_v1.json")
     fixture = json.loads(learning_path.read_text())

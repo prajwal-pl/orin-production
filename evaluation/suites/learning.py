@@ -11,7 +11,7 @@ from orchestration.runtime import Runtime
 
 
 def crowded_notifications() -> list[dict]:
-    fixture = json.loads((Path(__file__).parent / "fixtures" / "learning_v1.json").read_text())
+    fixture = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "learning_v1.json").read_text())
     repository = fixture["repository"]
     items = [{"repository": repository, "title": f"Review {index}",
               "reason": "review_requested", "url": f"https://github.com/{repository}/pull/{index}"}

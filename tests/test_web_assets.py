@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from orchestration import web_assets
+from orchestration.interfaces import web_assets
 
 
 def test_static_export_served_from_gateway(monkeypatch, tmp_path):

@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from orchestration.policy import PolicyDenied, PolicyStore
+from orchestration.autonomy.policy import PolicyDenied, PolicyStore
 
 
 MAX_FILE_BYTES = 1_048_576

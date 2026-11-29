@@ -5,7 +5,7 @@ import logging
 from typing import Literal
 from typing_extensions import TypedDict
 
-from orchestration.agents import invoke_structured
+from orchestration.core.agents import invoke_structured
 
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3

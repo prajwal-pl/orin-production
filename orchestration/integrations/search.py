@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from orchestration.sync import SyncStore
-from orchestration.local_tools import _open_beneath
+from orchestration.integrations.sync import SyncStore
+from orchestration.autonomy.local_tools import _open_beneath
 
 
 _WORDS = re.compile(r"[\w]+", re.UNICODE)

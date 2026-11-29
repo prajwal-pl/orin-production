@@ -16,8 +16,8 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain_ollama import ChatOllama
 
 from orchestration.config import load_environment
-from orchestration.model_budget import Complexity, ModelRouter, TaskBudget
-from orchestration.schema import Classification, NotificationSummary, PlannerDecision, Verifier
+from orchestration.core.model_budget import Complexity, ModelRouter, TaskBudget
+from orchestration.core.schema import Classification, NotificationSummary, PlannerDecision, Verifier
 
 load_environment()
 

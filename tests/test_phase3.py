@@ -6,13 +6,13 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
-from evaluation.learning import crowded_notifications
+from evaluation.suites.learning import crowded_notifications
 from orchestration import runtime
-from orchestration.api import app
-from orchestration.memory import MemoryStore
+from orchestration.interfaces.api import app
+from orchestration.core.memory import MemoryStore
 from orchestration.runtime import Runtime
-from orchestration.skills import SkillRegistry
-from orchestration.store import TaskStore
+from orchestration.core.skills import SkillRegistry
+from orchestration.core.store import TaskStore
 
 
 @pytest.fixture

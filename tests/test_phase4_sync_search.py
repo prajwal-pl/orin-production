@@ -5,8 +5,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from orchestration.search import SearchIndex
-from orchestration.sync import SyncEngine, SyncRecord, SyncStore
+from orchestration.integrations.search import SearchIndex
+from orchestration.integrations.sync import SyncEngine, SyncRecord, SyncStore
 
 
 @pytest.fixture

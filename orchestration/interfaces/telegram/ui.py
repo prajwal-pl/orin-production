@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from orchestration.policy import PolicyDenied
+from orchestration.autonomy.policy import PolicyDenied
 from orchestration.runtime import Runtime, capability_help
 
 

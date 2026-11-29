@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from evaluation.benchmark import (
+from evaluation.suites.benchmark import (
     RunOutcome,
     budget_aware_scripted,
     compare_strategies,

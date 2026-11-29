@@ -7,10 +7,10 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import pytest
 
-from orchestration import actions
-from orchestration.actions import ActionStore
-from orchestration.google_writes import calendar_event_id, execute_google_write, reconcile_google_write
-from orchestration.policy import PolicyStore
+from orchestration.autonomy import actions
+from orchestration.autonomy.actions import ActionStore
+from orchestration.integrations.google_writes import calendar_event_id, execute_google_write, reconcile_google_write
+from orchestration.autonomy.policy import PolicyStore
 
 
 @pytest.mark.asyncio

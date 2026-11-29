@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from orchestration.context import (
+from orchestration.core.context import (
     ArtifactStore,
     ContextBudgetError,
     ContextItem,

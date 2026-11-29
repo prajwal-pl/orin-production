@@ -2,7 +2,7 @@
 
 import pytest
 
-from orchestration import bot
+from orchestration.interfaces.telegram import ui
 
 
 @pytest.fixture(autouse=True)
@@ -17,8 +17,8 @@ def disable_live_planner(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def reset_telegram_selection():
-    bot.telegram_ui.reset_state()
+    ui.reset_state()
     try:
         yield
     finally:
-        bot.telegram_ui.reset_state()
+        ui.reset_state()

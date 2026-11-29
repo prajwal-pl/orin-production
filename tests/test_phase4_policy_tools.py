@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from orchestration.local_tools import IsolatedBrowser, ScopedFileSystem, ScopedTerminal, ToolResult, _run_bounded
-from orchestration.mcp_registry import MCPRegistry
-from orchestration.policy import PolicyDenied, PolicyStore
+from orchestration.autonomy.local_tools import IsolatedBrowser, ScopedFileSystem, ScopedTerminal, ToolResult, _run_bounded
+from orchestration.autonomy.mcp_registry import MCPRegistry
+from orchestration.autonomy.policy import PolicyDenied, PolicyStore
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def test_exact_approval_is_owner_scoped_expires_and_cannot_replay(policy, monkey
     assert policy.get_approval("bob", pending["id"]) is None
 
     pending = policy.request_approval("alice", "calendar.events.write", action, ttl_seconds=1)
-    monkeypatch.setattr("orchestration.policy.time.time", lambda: pending["expires_at"] + 1)
+    monkeypatch.setattr("orchestration.autonomy.policy.time.time", lambda: pending["expires_at"] + 1)
     with pytest.raises(PolicyDenied):
         policy.approve("alice", pending["id"])
 
@@ -117,7 +117,7 @@ async def test_mcp_registration_requires_trust_and_returns_untrusted_data(policy
     async def advertised(endpoint):
         assert endpoint == "stdio:/safe/server"
         return ["search"]
-    monkeypatch.setattr("orchestration.mcp_registry._stdio_list_tools", advertised)
+    monkeypatch.setattr("orchestration.autonomy.mcp_registry._stdio_list_tools", advertised)
     calls = []
     async def execute(endpoint, tool, arguments):
         calls.append((endpoint, tool, arguments))
@@ -135,7 +135,7 @@ async def test_mcp_registration_requires_trust_and_returns_untrusted_data(policy
     assert json.dumps(observation.text) in observation.model_context()
     async def not_advertised(endpoint):
         return []
-    monkeypatch.setattr("orchestration.mcp_registry._stdio_list_tools", not_advertised)
+    monkeypatch.setattr("orchestration.autonomy.mcp_registry._stdio_list_tools", not_advertised)
     with pytest.raises(PolicyDenied, match="advertise"):
         await registry.call("alice", "docs", "search", {}, execute)
     assert len(calls) == 1
@@ -184,8 +184,8 @@ def test_isolated_browser_rejects_local_urls_and_uses_temporary_profile(policy, 
     for url in ("file:///etc/passwd", "http://127.0.0.1:9000", "https://127.0.0.1/"):
         with pytest.raises(PolicyDenied):
             browser.fetch(url)
-    monkeypatch.setattr("orchestration.local_tools._public_https", lambda url: True)
-    monkeypatch.setattr("orchestration.local_tools.shutil.which", lambda name: "/usr/bin/chrome")
+    monkeypatch.setattr("orchestration.autonomy.local_tools._public_https", lambda url: True)
+    monkeypatch.setattr("orchestration.autonomy.local_tools.shutil.which", lambda name: "/usr/bin/chrome")
     profiles = []
     def run(command, timeout, max_bytes, env):
         profile = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--user-data-dir="))
@@ -193,7 +193,7 @@ def test_isolated_browser_rejects_local_urls_and_uses_temporary_profile(policy, 
         assert "--disable-extensions" in command and "--headless=new" in command
         profiles.append(profile)
         return ToolResult("completed", "<html>external text</html>", 0)
-    monkeypatch.setattr("orchestration.local_tools._run_bounded", run)
+    monkeypatch.setattr("orchestration.autonomy.local_tools._run_bounded", run)
     result = browser.fetch("https://example.com")
     assert result.untrusted and result.status == "completed"
     assert not Path(profiles[0]).exists()
@@ -208,14 +208,14 @@ def test_terminal_docker_command_has_isolation_flags(policy, tmp_path, monkeypat
     argv = ["python", "-c", "print('ok')"]
     approval = policy.request_approval("alice", "terminal", terminal.run_parameters(argv, root))
     policy.approve("alice", approval["id"])
-    monkeypatch.setattr("orchestration.local_tools.shutil.which", lambda name: "/usr/bin/docker")
-    monkeypatch.setattr("orchestration.local_tools.subprocess.run",
+    monkeypatch.setattr("orchestration.autonomy.local_tools.shutil.which", lambda name: "/usr/bin/docker")
+    monkeypatch.setattr("orchestration.autonomy.local_tools.subprocess.run",
                         lambda *args, **kwargs: subprocess.CompletedProcess(args[0], 0))
     seen = []
     def bounded(command, timeout, max_bytes, env):
         seen.extend(command)
         return ToolResult("completed", "ok\n", 0)
-    monkeypatch.setattr("orchestration.local_tools._run_bounded", bounded)
+    monkeypatch.setattr("orchestration.autonomy.local_tools._run_bounded", bounded)
     result = terminal.run(argv, root, approval["id"])
     assert result.output == "ok\n"
     assert {"--network=none", "--read-only", "--cap-drop=ALL",
@@ -229,7 +229,7 @@ def test_terminal_fails_closed_without_docker(policy, tmp_path, monkeypatch):
     root = tmp_path / "workspace"
     root.mkdir()
     policy.grant_root("alice", root, "read")
-    monkeypatch.setattr("orchestration.local_tools.shutil.which", lambda name: None)
+    monkeypatch.setattr("orchestration.autonomy.local_tools.shutil.which", lambda name: None)
     with pytest.raises(RuntimeError, match="unavailable"):
         ScopedTerminal(policy, "alice").run(["true"], root, "unused")
 

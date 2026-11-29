@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from orchestration import external_reads, integrations
+from orchestration.integrations import external_reads, sources
 
 
 @pytest.mark.asyncio
@@ -52,9 +52,9 @@ async def test_optional_sources_require_owner_grant_and_credential(monkeypatch):
     monkeypatch.setenv("ORIN_NOTION_ALLOWED_USERS", "alice")
     monkeypatch.delenv("ORIN_NOTION_TOKEN", raising=False)
     with pytest.raises(PermissionError):
-        await integrations.fetch_source("notion", "bob")
-    with pytest.raises(integrations.MissingCredential):
-        await integrations.fetch_source("notion", "alice")
+        await sources.fetch_source("notion", "bob")
+    with pytest.raises(sources.MissingCredential):
+        await sources.fetch_source("notion", "alice")
 
 
 @pytest.mark.asyncio

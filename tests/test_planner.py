@@ -5,11 +5,13 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from orchestration import bot, planner, runtime
-from orchestration.agents import ModelCapabilities, ProviderCallError, ProviderResult
-from orchestration.model_budget import ModelRecord, ModelRouter, TaskBudget
+from orchestration import runtime
+from orchestration.core import planner
+from orchestration.interfaces.telegram import bot
+from orchestration.core.agents import ModelCapabilities, ProviderCallError, ProviderResult
+from orchestration.core.model_budget import ModelRecord, ModelRouter, TaskBudget
 from orchestration.runtime import Runtime
-from orchestration.schema import PlannerDecision
+from orchestration.core.schema import PlannerDecision
 
 
 @pytest.fixture

@@ -4,10 +4,10 @@ from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock
 from concurrent.futures import ThreadPoolExecutor
 
-from orchestration import api
-from orchestration.integrations import SOURCES
+from orchestration.interfaces import api
+from orchestration.integrations.sources import SOURCES
 from orchestration.runtime import Runtime
-from orchestration.store import TaskStore
+from orchestration.core.store import TaskStore
 
 
 def test_concurrent_dashboard_runtime_initialization_migrates_once(tmp_path):

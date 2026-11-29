@@ -13,7 +13,7 @@ from urllib.parse import quote, urlparse
 
 import httpx
 
-from orchestration.integrations import authorize_source
+from orchestration.integrations.sources import authorize_source
 from orchestration.db import connect as sqlite_connect, enable_wal
 
 

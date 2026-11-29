@@ -3,8 +3,8 @@ import os
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
-from orchestration.agents import configured_models
-from orchestration.bot import (
+from orchestration.core.agents import configured_models
+from orchestration.interfaces.telegram.bot import (
     DENIED_REPLY,
     allowed_user_ids,
     is_authorized,

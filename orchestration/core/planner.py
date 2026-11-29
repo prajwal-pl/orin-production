@@ -12,13 +12,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Sequence
 
-from orchestration.agents import AttemptRecord, invoke_result
-from orchestration.context import redact_text
-from orchestration.integrations import connected_sources
-from orchestration.mcp_registry import MCPRegistry
-from orchestration.model_budget import ModelRouter, TaskBudget
-from orchestration.policy import PolicyStore
-from orchestration.schema import PlannerDecision
+from orchestration.core.agents import AttemptRecord, invoke_result
+from orchestration.core.context import redact_text
+from orchestration.integrations.sources import connected_sources
+from orchestration.autonomy.mcp_registry import MCPRegistry
+from orchestration.core.model_budget import ModelRouter, TaskBudget
+from orchestration.autonomy.policy import PolicyStore
+from orchestration.core.schema import PlannerDecision
 
 
 LIVE_SOURCES = ("github", "gmail", "drive", "calendar")

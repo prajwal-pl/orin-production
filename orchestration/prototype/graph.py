@@ -1,6 +1,6 @@
 from langgraph.graph import StateGraph, START, END
 
-from orchestration.nodes import (
+from orchestration.prototype.nodes import (
     GraphState,
     classification_agent,
     mock_github_task,

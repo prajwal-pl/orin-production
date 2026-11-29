@@ -235,9 +235,9 @@ repository at `~/.orion/config/google_oauth_client.json` with mode `0600`. Run
 each command and complete consent in your browser:
 
 ```bash
-uv run python -m orchestration.google_oauth gmail
-uv run python -m orchestration.google_oauth drive
-uv run python -m orchestration.google_oauth calendar
+uv run python -m orchestration.integrations.google_oauth gmail
+uv run python -m orchestration.integrations.google_oauth drive
+uv run python -m orchestration.integrations.google_oauth calendar
 ```
 
 The commands use loopback OAuth with PKCE, keep each refresh token in the OS
@@ -252,7 +252,7 @@ screen and connect it separately using the OAuth command with source
 `gmail_send`, `calendar_write`, or `drive_write`. For example:
 
 ```bash
-uv run python -m orchestration.google_oauth calendar_write
+uv run python -m orchestration.integrations.google_oauth calendar_write
 ```
 
 The respective scopes are
@@ -268,9 +268,9 @@ days; rerun the connect commands when they expire. [Google OAuth token behavior]
 
 ```bash
 uv run main.py
-uv run python -m orchestration.cli "Summarize my GitHub notifications"
-uv run python -m orchestration.cli "Daily briefing"
-uv run uvicorn orchestration.api:app --host 127.0.0.1
+uv run python -m orchestration.interfaces.cli "Summarize my GitHub notifications"
+uv run python -m orchestration.interfaces.cli "Daily briefing"
+uv run uvicorn orchestration.interfaces.api:app --host 127.0.0.1
 ```
 
 To use the local control center, build its static assets once and start the
@@ -281,7 +281,7 @@ cd web
 npm ci
 npm run build
 cd ..
-uv run python -m orchestration.control_center
+uv run python -m orchestration.interfaces.control_center
 ```
 
 Open the printed `http://127.0.0.1:8000` URL and enter the one-time pairing
@@ -342,7 +342,7 @@ All use the same API token and owner header. A running schedule needs a separate
 local worker:
 
 ```bash
-uv run python -m orchestration.schedule_worker
+uv run python -m orchestration.autonomy.schedule_worker
 ```
 
 Use `--once` to dispatch due jobs once. Keep this worker running for daily jobs.
@@ -392,10 +392,10 @@ request completed and the Telegram bot returned its result through the same
 runtime. Phase 2 also passed a live synthetic five-item summary using OpenRouter,
 and a structured classifier call using local Ollama. These live checks were run
 separately from the automated suite. Run the versioned, credential-free comparison
-with `uv run python -m evaluation.benchmark`. Its token counts are scripted
+with `uv run python -m evaluation.suites.benchmark`. Its token counts are scripted
 fixture values and its latency measures local execution. See
 [evaluation/README.md](evaluation/README.md) for a reproducible demo.
-Run `uv run python -m evaluation.learning` for a credential-free Phase 3 demo:
+Run `uv run python -m evaluation.suites.learning` for a credential-free Phase 3 demo:
 one GitHub task proposes a skill, activation makes a crowded security alert
 visible, and rollback restores the prior ordering. It also measures three
 synthetic memory-retrieval queries. No provider call is needed for this demo.
@@ -419,7 +419,7 @@ approved local content, a scheduled briefing, bounded delegation, and an
 ambiguous Calendar write across the API and runtime. Provider-shaped tests
 check Google write request bodies and single-use approval behavior. The
 credential-free search evaluation runs with
-`uv run python -m evaluation.phase4_search`; its fixture spans Gmail, Drive,
+`uv run python -m evaluation.suites.phase4_search`; its fixture spans Gmail, Drive,
 Calendar, and one approved local note.
 The Phase 5A browser check used an isolated database and the exported UI served
 by FastAPI: pairing, task creation and reload, approval review, daily schedule
@@ -442,31 +442,17 @@ checked against the sidecar's loopback port.
 | File | Responsibility |
 |---|---|
 | `main.py` | Telegram startup and handlers |
-| `orchestration/bot.py` | Telegram authorization and shared-runtime adapter |
-| `orchestration/cli.py` | Local CLI |
-| `orchestration/api.py` | Authenticated local HTTP and event stream |
-| `orchestration/control_center.py`, `orchestration/web_auth.py`, `orchestration/web_assets.py` | Local UI launcher, browser pairing, static export serving |
-| `web/app`, `web/components`, `web/lib` | Next.js control center, views, and typed API client |
 | `orchestration/runtime.py` | Durable execution and checkpoint recovery |
-| `orchestration/telegram_ui.py` | Conversational Telegram formatting and natural-language controls |
-| `orchestration/planner.py` | Connected-workflow catalog and capability planning |
-| `orchestration/store.py` | Versioned SQLite schema and task records |
-| `orchestration/db.py` | Shared SQLite connection and WAL setup |
-| `orchestration/github.py` | Read-only GitHub notification fetch and summary |
-| `orchestration/integrations.py` | Shared read evidence and Gmail, Drive, Calendar adapters |
-| `orchestration/google_oauth.py` | Desktop OAuth, refresh, OS credential storage, and disconnect |
-| `orchestration/sync.py`, `orchestration/search.py` | Incremental metadata sync and owner-scoped search |
-| `orchestration/policy.py`, `orchestration/actions.py` | Capability grants, approvals, audit, and durable external writes |
-| `orchestration/local_tools.py`, `orchestration/mcp_registry.py` | Scoped local tools and trusted stdio MCP calls |
-| `orchestration/scheduler.py`, `orchestration/delegation.py` | Durable schedules and bounded child tasks |
-| `orchestration/productivity.py`, `orchestration/external_reads.py` | Meeting/follow-up procedures and optional read adapters |
-| `orchestration/graph.py` | Phase 0 mock graph |
-| `orchestration/agents.py` | Model backend contract and structured calls |
-| `orchestration/context.py` | Bounded context and private tool artifacts |
-| `orchestration/model_budget.py` | Model routing, health, and task budgets |
-| `orchestration/memory.py` | Owner-scoped memory, FTS5, and local vector recall |
-| `orchestration/skills.py` | Declarative, versioned skills and evaluation |
-| `evaluation/` | Versioned fixtures and comparison benchmark |
+| `orchestration/config.py`, `orchestration/db.py` | Environment discovery and shared SQLite connection setup |
+| `orchestration/core/` | Agents, context, memory, budgets, planner, schema, skills, store, productivity |
+| `orchestration/integrations/` | Read evidence contract, GitHub, Google OAuth/writes, sync, search, optional sources |
+| `orchestration/autonomy/` | Policy, approvals, actions, local tools, MCP, schedules, delegation, schedule worker |
+| `orchestration/interfaces/` | Local API, CLI, control center, web auth/assets |
+| `orchestration/interfaces/telegram/` | Telegram authorization, adapter, and conversational formatting |
+| `orchestration/prototype/` | Phase 0 classify/verify mock graph |
+| `web/app`, `web/components`, `web/lib` | Next.js control center, views, and typed API client |
+| `evaluation/fixtures/` | Versioned synthetic fixtures |
+| `evaluation/suites/` | Scripted comparison, learning, and cross-source scenarios |
 | `INTEGRATIONS.md` | Research, use cases, scope decisions, and connector roadmap |
 
 ---

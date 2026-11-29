@@ -2,9 +2,9 @@
 
 from fastapi.testclient import TestClient
 
-from orchestration import api
+from orchestration.interfaces import api
 from orchestration.runtime import Runtime
-from orchestration.web_auth import web_auth
+from orchestration.interfaces.web_auth import web_auth
 
 
 def test_local_browser_pairing_csrf_and_bearer_compatibility(monkeypatch, tmp_path):

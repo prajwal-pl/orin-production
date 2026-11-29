@@ -6,11 +6,11 @@ import os
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from orchestration.graph import graph
-from orchestration.nodes import GraphState
-from orchestration.policy import PolicyDenied
+from orchestration.prototype.graph import graph
+from orchestration.prototype.nodes import GraphState
+from orchestration.autonomy.policy import PolicyDenied
 from orchestration.runtime import Runtime
-from orchestration import telegram_ui
+from orchestration.interfaces.telegram import ui
 
 logger = logging.getLogger(__name__)
 PROVIDER_ERROR_REPLY = "I could not process that request right now. Please try again later."
@@ -56,7 +56,7 @@ async def telegram_bot_message(update: Update, context: ContextTypes.DEFAULT_TYP
     owner = str(update.effective_user.id)
     service = Runtime()
     try:
-        natural = await telegram_ui.handle_natural(owner, update.message.text, service)
+        natural = await ui.handle_natural(owner, update.message.text, service)
     except Exception:
         logger.exception("Telegram control intent failed")
         await safe_reply(update.message, "I hit a problem handling that. Please try once more.")
@@ -71,7 +71,7 @@ async def telegram_bot_message(update: Update, context: ContextTypes.DEFAULT_TYP
         key = f"telegram:{owner}:{message_id}" if message_id is not None else None
         task = await service.submit(owner, session_id, update.message.text, key)
         result = await service.run(owner, task["id"])
-        reply = telegram_ui.task_reply(result)
+        reply = ui.task_reply(result)
     except PermissionError:
         logger.warning("Telegram request denied")
         reply = "That capability isn't enabled for your account."
@@ -95,7 +95,7 @@ async def telegram_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "\n\nYou can also use commands if you prefer: /status, /resume, /cancel, "
         "/approvals, /schedules, /mcp, /actions."
     )
-    await safe_reply(update.message, telegram_ui.help_reply(service, owner) + optional)
+    await safe_reply(update.message, ui.help_reply(service, owner) + optional)
 
 
 async def telegram_task_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -107,14 +107,14 @@ async def telegram_task_status(update: Update, context: ContextTypes.DEFAULT_TYP
     owner = str(update.effective_user.id)
     service = Runtime()
     if not _args(context):
-        await safe_reply(update.message, telegram_ui.tasks_reply(service, owner))
+        await safe_reply(update.message, ui.tasks_reply(service, owner))
         return
-    task_id = telegram_ui.resolve_reference(service, owner, "tasks", _args(context)[0])
+    task_id = ui.resolve_reference(service, owner, "tasks", _args(context)[0])
     if not task_id:
         await safe_reply(update.message, "I couldn't find that task. Say “show my tasks” to see what's active.")
         return
     task = service.store.get_task(task_id, owner)
-    await safe_reply(update.message, telegram_ui.task_reply(task))
+    await safe_reply(update.message, ui.task_reply(task))
 
 
 async def telegram_resume_task(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -126,9 +126,9 @@ async def telegram_resume_task(update: Update, context: ContextTypes.DEFAULT_TYP
     owner = str(update.effective_user.id)
     service = Runtime()
     if not _args(context):
-        await safe_reply(update.message, telegram_ui.tasks_reply(service, owner))
+        await safe_reply(update.message, ui.tasks_reply(service, owner))
         return
-    task_id = telegram_ui.resolve_reference(service, owner, "tasks", _args(context)[0])
+    task_id = ui.resolve_reference(service, owner, "tasks", _args(context)[0])
     if not task_id:
         await safe_reply(update.message, "I couldn't find that task. Say “show my tasks” to see what's paused.")
         return
@@ -140,7 +140,7 @@ async def telegram_resume_task(update: Update, context: ContextTypes.DEFAULT_TYP
     except PermissionError:
         await safe_reply(update.message, "That capability isn't enabled for your account.")
         return
-    await safe_reply(update.message, telegram_ui.task_reply(task))
+    await safe_reply(update.message, ui.task_reply(task))
 
 
 async def telegram_approvals(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -151,7 +151,7 @@ async def telegram_approvals(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
     owner = str(update.effective_user.id)
     service = Runtime()
-    await safe_reply(update.message, telegram_ui.approvals_reply(service, owner))
+    await safe_reply(update.message, ui.approvals_reply(service, owner))
 
 
 async def telegram_approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -164,9 +164,9 @@ async def telegram_approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.approvals_reply(service, owner))
+        await safe_reply(update.message, ui.approvals_reply(service, owner))
         return
-    approval_id = telegram_ui.resolve_reference(service, owner, "approvals", args[0])
+    approval_id = ui.resolve_reference(service, owner, "approvals", args[0])
     if not approval_id:
         await safe_reply(update.message, "I couldn't find that approval. Say “show approvals” to refresh.")
         return
@@ -180,7 +180,7 @@ async def telegram_approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
     linked = next((item for item in service.actions.list(owner)
                    if item["approval_id"] == approval_id), None)
     if len(args) == 1:
-        reply = (telegram_ui.approval_review(approval, linked) +
+        reply = (ui.approval_review(approval, linked) +
                  f"\n\nSay “approve 1” from the list, or send /approve {approval_id[:8]} confirm.")
         await safe_reply(update.message, reply[:MAX_MESSAGE])
         return
@@ -192,7 +192,7 @@ async def telegram_approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except PolicyDenied:
         await safe_reply(update.message, "That approval expired or is no longer available.")
         return
-    reply = f"Approved — {telegram_ui._approval_phrase(approval)}. The approval is single-use."
+    reply = f"Approved — {ui._approval_phrase(approval)}. The approval is single-use."
     if linked:
         reply += f"\nThe linked action is {linked['status']}; say “show actions” to run it."
     await safe_reply(update.message, reply)
@@ -208,9 +208,9 @@ async def telegram_deny(update: Update, context: ContextTypes.DEFAULT_TYPE):
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.approvals_reply(service, owner))
+        await safe_reply(update.message, ui.approvals_reply(service, owner))
         return
-    approval_id = telegram_ui.resolve_reference(service, owner, "approvals", args[0])
+    approval_id = ui.resolve_reference(service, owner, "approvals", args[0])
     if not approval_id:
         await safe_reply(update.message, "I couldn't find that approval. Say “show approvals” to refresh.")
         return
@@ -220,7 +220,7 @@ async def telegram_deny(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except PolicyDenied:
         await safe_reply(update.message, "That approval is unavailable or already used.")
         return
-    await safe_reply(update.message, f"Denied — {telegram_ui._approval_phrase(approval)}. Nothing will run.")
+    await safe_reply(update.message, f"Denied — {ui._approval_phrase(approval)}. Nothing will run.")
 
 
 async def telegram_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -233,20 +233,20 @@ async def telegram_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.tasks_reply(service, owner))
+        await safe_reply(update.message, ui.tasks_reply(service, owner))
         return
-    task_id = telegram_ui.resolve_reference(service, owner, "tasks", args[0])
+    task_id = ui.resolve_reference(service, owner, "tasks", args[0])
     if not task_id:
         await safe_reply(update.message, "I couldn't find that task. Say “show my tasks” to see what's active.")
         return
     task = service.store.get_task(task_id, owner)
     if task["status"] not in {"pending", "paused"}:
         await safe_reply(update.message,
-                         f'“{telegram_ui._task_phrase(task)}” is {task["status"]}; '
+                         f'“{ui._task_phrase(task)}” is {task["status"]}; '
                          "I can only cancel queued or paused tasks.")
         return
     service.cancel(owner, task_id)
-    await safe_reply(update.message, f'Cancelled “{telegram_ui._task_phrase(task)}”.')
+    await safe_reply(update.message, f'Cancelled “{ui._task_phrase(task)}”.')
 
 
 async def telegram_schedules(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -257,7 +257,7 @@ async def telegram_schedules(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
     owner = str(update.effective_user.id)
     service = Runtime()
-    await safe_reply(update.message, telegram_ui.schedules_reply(service, owner))
+    await safe_reply(update.message, ui.schedules_reply(service, owner))
 
 
 async def telegram_unschedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -270,9 +270,9 @@ async def telegram_unschedule(update: Update, context: ContextTypes.DEFAULT_TYPE
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.schedules_reply(service, owner))
+        await safe_reply(update.message, ui.schedules_reply(service, owner))
         return
-    job_id = telegram_ui.resolve_reference(service, owner, "schedules", args[0])
+    job_id = ui.resolve_reference(service, owner, "schedules", args[0])
     if not job_id:
         await safe_reply(update.message, "I couldn't find that schedule. Say “show schedules” to refresh.")
         return
@@ -290,7 +290,7 @@ async def telegram_mcp_calls(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
     owner = str(update.effective_user.id)
     service = Runtime()
-    await safe_reply(update.message, telegram_ui.mcp_reply(service, owner))
+    await safe_reply(update.message, ui.mcp_reply(service, owner))
 
 
 async def telegram_mcp_confirm(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -303,9 +303,9 @@ async def telegram_mcp_confirm(update: Update, context: ContextTypes.DEFAULT_TYP
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.mcp_reply(service, owner))
+        await safe_reply(update.message, ui.mcp_reply(service, owner))
         return
-    call_id = telegram_ui.resolve_reference(service, owner, "mcp", args[0])
+    call_id = ui.resolve_reference(service, owner, "mcp", args[0])
     if not call_id:
         await safe_reply(update.message, "I couldn't find that MCP call. Say “show MCP calls” to refresh.")
         return
@@ -332,9 +332,9 @@ async def telegram_mcp_deny(update: Update, context: ContextTypes.DEFAULT_TYPE):
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.mcp_reply(service, owner))
+        await safe_reply(update.message, ui.mcp_reply(service, owner))
         return
-    call_id = telegram_ui.resolve_reference(service, owner, "mcp", args[0])
+    call_id = ui.resolve_reference(service, owner, "mcp", args[0])
     if not call_id:
         await safe_reply(update.message, "I couldn't find that MCP call. Say “show MCP calls” to refresh.")
         return
@@ -354,7 +354,7 @@ async def telegram_actions(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     owner = str(update.effective_user.id)
     service = Runtime()
-    await safe_reply(update.message, telegram_ui.actions_reply(service, owner))
+    await safe_reply(update.message, ui.actions_reply(service, owner))
 
 
 async def telegram_run_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -367,9 +367,9 @@ async def telegram_run_action(update: Update, context: ContextTypes.DEFAULT_TYPE
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.actions_reply(service, owner))
+        await safe_reply(update.message, ui.actions_reply(service, owner))
         return
-    action_id = telegram_ui.resolve_reference(service, owner, "actions", args[0])
+    action_id = ui.resolve_reference(service, owner, "actions", args[0])
     if not action_id:
         await safe_reply(update.message, "I couldn't find that action. Say “show actions” to refresh.")
         return
@@ -382,7 +382,7 @@ async def telegram_run_action(update: Update, context: ContextTypes.DEFAULT_TYPE
         return
     approval = service.policy.get_approval(owner, action["approval_id"])
     if len(args) == 1:
-        reply = (telegram_ui.action_review(action, approval) +
+        reply = (ui.action_review(action, approval) +
                  f"\n\nSay “run 1” from the list, or send /runaction {action_id[:8]} confirm.")
         await safe_reply(update.message, reply[:MAX_MESSAGE])
         return
@@ -394,7 +394,7 @@ async def telegram_run_action(update: Update, context: ContextTypes.DEFAULT_TYPE
     except Exception as error:
         await safe_reply(update.message, f"That action couldn't run ({type(error).__name__}).")
         return
-    await safe_reply(update.message, f"Done — {telegram_ui._action_phrase(action)} is now {result['status']}.")
+    await safe_reply(update.message, f"Done — {ui._action_phrase(action)} is now {result['status']}.")
 
 
 async def telegram_reconcile_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -407,9 +407,9 @@ async def telegram_reconcile_action(update: Update, context: ContextTypes.DEFAUL
     service = Runtime()
     args = _args(context)
     if not args:
-        await safe_reply(update.message, telegram_ui.actions_reply(service, owner))
+        await safe_reply(update.message, ui.actions_reply(service, owner))
         return
-    action_id = telegram_ui.resolve_reference(service, owner, "actions", args[0])
+    action_id = ui.resolve_reference(service, owner, "actions", args[0])
     if not action_id:
         await safe_reply(update.message, "I couldn't find that action. Say “show actions” to refresh.")
         return

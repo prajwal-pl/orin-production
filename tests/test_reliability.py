@@ -153,11 +153,11 @@ async def test_failure_detail_is_stored_and_redacted(local_db, monkeypatch):
 
 
 def test_wal_enabled_for_shared_local_stores(tmp_path):
-    from orchestration.actions import ActionStore
-    from orchestration.policy import PolicyStore
-    from orchestration.scheduler import ScheduledJobStore
-    from orchestration.store import TaskStore
-    from orchestration.sync import SyncStore
+    from orchestration.autonomy.actions import ActionStore
+    from orchestration.autonomy.policy import PolicyStore
+    from orchestration.autonomy.scheduler import ScheduledJobStore
+    from orchestration.core.store import TaskStore
+    from orchestration.integrations.sync import SyncStore
 
     main = tmp_path / "orin.db"
     policy = PolicyStore(tmp_path / "orin-policy.db")

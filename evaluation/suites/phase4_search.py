@@ -4,11 +4,11 @@ import json
 import tempfile
 from pathlib import Path
 
-from orchestration.search import SearchIndex
-from orchestration.sync import SyncStore
+from orchestration.integrations.search import SearchIndex
+from orchestration.integrations.sync import SyncStore
 
 
-FIXTURE = Path(__file__).parent / "fixtures" / "phase4_search_v1.json"
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "phase4_search_v1.json"
 
 
 def main() -> None:

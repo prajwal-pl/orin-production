@@ -8,11 +8,11 @@ from uuid import uuid4
 
 import httpx
 
-from orchestration.google_oauth import has_refresh_token, refreshed_access_token
-from orchestration.google_writes import (WRITE_SOURCES, execute_google_write,
+from orchestration.integrations.google_oauth import has_refresh_token, refreshed_access_token
+from orchestration.integrations.google_writes import (WRITE_SOURCES, execute_google_write,
                                          reconcile_google_write, validate_write)
-from orchestration.policy import PolicyStore
-from orchestration.integrations import MissingCredential
+from orchestration.autonomy.policy import PolicyStore
+from orchestration.integrations.sources import MissingCredential
 from orchestration.db import connect as sqlite_connect, enable_wal
 
 

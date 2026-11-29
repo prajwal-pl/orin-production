@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from orchestration.delegation import DelegationStore, Delegator
-from orchestration.productivity import follow_up_queue, prepare_meeting
+from orchestration.autonomy.delegation import DelegationStore, Delegator
+from orchestration.core.productivity import follow_up_queue, prepare_meeting
 from orchestration.runtime import Runtime
-from orchestration.scheduler import ScheduledJobStore, dispatch_due, next_daily_run
-from orchestration.store import TaskStore
+from orchestration.autonomy.scheduler import ScheduledJobStore, dispatch_due, next_daily_run
+from orchestration.core.store import TaskStore
 
 
 UTC = timezone.utc

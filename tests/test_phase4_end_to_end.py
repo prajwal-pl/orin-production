@@ -6,10 +6,11 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from orchestration import actions, runtime
-from orchestration.api import app, runtime as runtime_dependency
+from orchestration import runtime
+from orchestration.autonomy import actions
+from orchestration.interfaces.api import app, runtime as runtime_dependency
 from orchestration.runtime import Runtime
-from orchestration.scheduler import dispatch_due
+from orchestration.autonomy.scheduler import dispatch_due
 
 
 @pytest.mark.asyncio

@@ -14,27 +14,27 @@ from typing import TypedDict
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import StateGraph, START, END
 
-from orchestration.github import fetch_notifications, summarize_notifications, GITHUB_NOTIFICATIONS
-from orchestration.context import ArtifactStore, ContextItem, build_context, redact_text
-from orchestration.agents import configured_models, inference_options, invoke_result
-from orchestration.model_budget import BudgetExhausted, ModelRecord, ModelRouter, TaskBudget
-from orchestration.planner import mcp_tool_catalog, plan_request, tool_catalog
-from orchestration.local_tools import IsolatedBrowser, ScopedFileSystem
-from orchestration.mcp_calls import MCPCallStore
-from orchestration.store import TaskStore
-from orchestration.memory import MemoryStore
-from orchestration.skills import SkillRegistry
-from orchestration.skills import BRIEFING_NAME
-from orchestration.integrations import (authorize_source, connected_sources, fetch_source,
+from orchestration.integrations.github import fetch_notifications, summarize_notifications, GITHUB_NOTIFICATIONS
+from orchestration.core.context import ArtifactStore, ContextItem, build_context, redact_text
+from orchestration.core.agents import configured_models, inference_options, invoke_result
+from orchestration.core.model_budget import BudgetExhausted, ModelRecord, ModelRouter, TaskBudget
+from orchestration.core.planner import mcp_tool_catalog, plan_request, tool_catalog
+from orchestration.autonomy.local_tools import IsolatedBrowser, ScopedFileSystem
+from orchestration.autonomy.mcp_calls import MCPCallStore
+from orchestration.core.store import TaskStore
+from orchestration.core.memory import MemoryStore
+from orchestration.core.skills import SkillRegistry
+from orchestration.core.skills import BRIEFING_NAME
+from orchestration.integrations.sources import (authorize_source, connected_sources, fetch_source,
                                         fetch_gmail_request, plan_gmail_request, SOURCES, summarize_evidence)
-from orchestration.policy import PolicyStore
-from orchestration.actions import ActionStore
-from orchestration.scheduler import ScheduledJobStore
-from orchestration.delegation import DelegationStore, Delegator
-from orchestration.sync import SyncStore, SyncEngine
-from orchestration.search import SearchIndex
-from orchestration.productivity import prepare_meeting, follow_up_queue
-from orchestration.mcp_registry import MCPRegistry
+from orchestration.autonomy.policy import PolicyStore
+from orchestration.autonomy.actions import ActionStore
+from orchestration.autonomy.scheduler import ScheduledJobStore
+from orchestration.autonomy.delegation import DelegationStore, Delegator
+from orchestration.integrations.sync import SyncStore, SyncEngine
+from orchestration.integrations.search import SearchIndex
+from orchestration.core.productivity import prepare_meeting, follow_up_queue
+from orchestration.autonomy.mcp_registry import MCPRegistry
 
 logger = logging.getLogger(__name__)
 

@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 
-from orchestration import google_oauth, integrations
+from orchestration.integrations import google_oauth, sources
 
 
 def test_authorization_url_is_scoped_and_uses_pkce():
@@ -76,18 +76,18 @@ async def test_token_exchange_rejects_missing_scope(monkeypatch):
 async def test_google_source_refreshes_without_environment_token(monkeypatch):
     monkeypatch.setenv("ORIN_GMAIL_ALLOWED_USERS", "alice")
     monkeypatch.delenv("ORIN_GMAIL_ACCESS_TOKEN", raising=False)
-    monkeypatch.setattr(integrations, "has_refresh_token", lambda owner, source: (owner, source) == ("alice", "gmail"))
+    monkeypatch.setattr(sources, "has_refresh_token", lambda owner, source: (owner, source) == ("alice", "gmail"))
     async def refresh(owner, source):
         assert (owner, source) == ("alice", "gmail")
         return "access"
     async def fetch(token):
         assert token == "access"
-        return [integrations.Evidence("gmail", "id", "Subject", "", "")]
-    monkeypatch.setattr(integrations, "refreshed_access_token", refresh)
-    monkeypatch.setitem(integrations.FETCHERS, "gmail", fetch)
-    assert (await integrations.fetch_source("gmail", "alice"))[0]["title"] == "Subject"
+        return [sources.Evidence("gmail", "id", "Subject", "", "")]
+    monkeypatch.setattr(sources, "refreshed_access_token", refresh)
+    monkeypatch.setitem(sources.FETCHERS, "gmail", fetch)
+    assert (await sources.fetch_source("gmail", "alice"))[0]["title"] == "Subject"
     with pytest.raises(PermissionError):
-        await integrations.fetch_source("gmail", "bob")
+        await sources.fetch_source("gmail", "bob")
 
 
 @pytest.mark.asyncio

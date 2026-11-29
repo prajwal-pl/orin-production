@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from orchestration import bot
-from orchestration.actions import ActionStore
+from orchestration.interfaces.telegram import bot
+from orchestration.autonomy.actions import ActionStore
 from orchestration.runtime import Runtime
 
 

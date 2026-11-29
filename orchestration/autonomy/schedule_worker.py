@@ -5,7 +5,7 @@ import asyncio
 
 from orchestration.config import load_environment
 from orchestration.runtime import Runtime
-from orchestration.scheduler import dispatch_due
+from orchestration.autonomy.scheduler import dispatch_due
 
 
 async def run_worker(once: bool = False, poll_seconds: int = 15) -> None:

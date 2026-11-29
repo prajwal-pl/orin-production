@@ -10,7 +10,7 @@ from urllib.parse import quote, urlparse
 
 import httpx
 
-from orchestration.google_oauth import has_refresh_token, refreshed_access_token
+from orchestration.integrations.google_oauth import has_refresh_token, refreshed_access_token
 
 
 @dataclass(frozen=True)
@@ -299,7 +299,7 @@ async def fetch_source(key: str, owner: str) -> list[dict]:
     if key not in FETCHERS:
         if not token:
             raise MissingCredential(f"{key} is not connected")
-        from orchestration.external_reads import fetch_external_source
+        from orchestration.integrations.external_reads import fetch_external_source
         account_id = os.getenv(f"ORIN_{key.upper()}_ACCOUNT_ID", "unverified")
         return await fetch_external_source(key, token, account_id)
     if not token:

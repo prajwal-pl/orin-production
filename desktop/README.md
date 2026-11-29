@@ -6,7 +6,7 @@ Python sidecar, shows startup/failure state and the browser URL, and can stop or
 restart the service. Its **Open workbench** button opens the local UI in a
 desktop webview and transfers the one-time pairing code through a URL fragment,
 which the UI removes before pairing. The browser URL remains usable with the
-code shown by `orchestration.control_center` when run from a terminal.
+code shown by `orchestration.interfaces.control_center` when run from a terminal.
 
 ## Build on this machine
 

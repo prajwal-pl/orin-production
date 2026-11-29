@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 
 WEB_OUTPUT = (Path(sys._MEIPASS) if getattr(sys, "frozen", False)
-              else Path(__file__).resolve().parents[1]) / "web" / "out"
+              else Path(__file__).resolve().parents[2]) / "web" / "out"
 
 
 def attach_web_assets(app: FastAPI) -> None:

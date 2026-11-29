@@ -5,7 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from orchestration import agents, runtime
+from orchestration import runtime
+from orchestration.core import agents
 from orchestration.runtime import Runtime
 
 
@@ -106,7 +107,7 @@ async def test_checkpoint_setup_failure_pauses_task(phase2_env, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_retrieval_is_owner_scoped_and_context_redacts_secrets(phase2_env):
-    from orchestration.context import ContextItem, build_context
+    from orchestration.core.context import ContextItem, build_context
 
     service = Runtime(phase2_env)
     await service.submit("local", "s1", "GitHub review preferences: keep summaries brief")
@@ -122,7 +123,7 @@ async def test_retrieval_is_owner_scoped_and_context_redacts_secrets(phase2_env)
 
 @pytest.mark.asyncio
 async def test_ollama_backend_uses_native_structured_output(monkeypatch):
-    from orchestration.schema import Classification
+    from orchestration.core.schema import Classification
 
     raw = SimpleNamespace(usage_metadata={"input_tokens": 11, "output_tokens": 4})
     fake_runnable = SimpleNamespace(ainvoke=AsyncMock(return_value={
@@ -146,7 +147,7 @@ async def test_ollama_backend_uses_native_structured_output(monkeypatch):
 
 def test_usage_api_is_owner_scoped(phase2_env, monkeypatch):
     from fastapi.testclient import TestClient
-    from orchestration.api import app
+    from orchestration.interfaces.api import app
 
     monkeypatch.setenv("ORIN_API_TOKEN", "test-token")
     monkeypatch.setenv("ORIN_API_USER", "local")

@@ -154,34 +154,17 @@ account linking and channel authorization.
 | File | Responsibility |
 |---|---|
 | `main.py` | Telegram startup and handlers |
-| `orchestration/bot.py` | Telegram authorization and task adapter |
-| `orchestration/cli.py` | Local CLI |
-| `orchestration/api.py` | Authenticated task and session API, SSE stream |
-| `orchestration/control_center.py`, `orchestration/web_auth.py`, `orchestration/web_assets.py` | Loopback UI launcher, browser pairing, static assets |
 | `orchestration/runtime.py` | Shared execution, checkpoints, recovery |
-| `orchestration/telegram_ui.py` | Conversational Telegram formatting and natural-language controls |
 | `orchestration/config.py` | Launch-directory-independent local environment loading |
-| `orchestration/planner.py` | Connected-workflow catalog and capability planning |
-| `orchestration/store.py` | SQLite schema migrations and records |
 | `orchestration/db.py` | Shared SQLite connection setup and WAL journal mode |
-| `orchestration/github.py` | Notification capability and summary |
-| `orchestration/integrations.py` | Read-only evidence contract and Google adapters |
-| `orchestration/google_oauth.py` | Desktop OAuth, OS credential storage, refresh, disconnect |
-| `orchestration/sync.py`, `orchestration/search.py` | Google metadata cursors and cited owner-scoped search |
-| `orchestration/policy.py`, `orchestration/actions.py` | Grants, approvals, audit, and durable external actions |
-| `orchestration/local_tools.py`, `orchestration/mcp_registry.py` | Scoped file/container/browser tools and trusted stdio MCP |
-| `orchestration/mcp_calls.py` | Pending MCP proposals and explicit confirmation |
-| `orchestration/scheduler.py`, `orchestration/delegation.py` | Local schedules and bounded child tasks |
-| `orchestration/productivity.py`, `orchestration/external_reads.py` | Read procedures and optional source adapters |
-| `orchestration/graph.py` | Phase 0 mock graph topology |
-| `orchestration/nodes.py` | Prototype graph state and nodes |
-| `orchestration/agents.py` | Model configuration and backend contract |
-| `orchestration/context.py` | Context selection and private tool artifacts |
-| `orchestration/model_budget.py` | Model health, routing, and task budgets |
-| `orchestration/memory.py` | Owner-scoped memory, FTS5, vector cache, retention |
-| `orchestration/skills.py` | GitHub priority skill registry and evaluation |
-| `orchestration/schema.py` | Classifier and verifier schemas |
-| `evaluation/` | Synthetic fixtures and comparison benchmark |
+| `orchestration/core/` | Agents, planner, context, memory, budgets, skills, store, schemas, productivity |
+| `orchestration/integrations/` | Evidence contract (`sources.py`), GitHub, Google, sync, search, optional reads |
+| `orchestration/autonomy/` | Policy, actions, local tools, MCP, schedules, delegation, schedule worker |
+| `orchestration/interfaces/` | API, CLI, control center, web auth/assets |
+| `orchestration/interfaces/telegram/` | Telegram adapter (`bot.py`) and conversational formatting (`ui.py`) |
+| `orchestration/prototype/` | Phase 0 mock graph topology and nodes |
+| `evaluation/fixtures/` | Synthetic fixtures |
+| `evaluation/suites/` | Benchmark, learning, and cross-source scenarios |
 | `web/app`, `web/components`, `web/lib`, `web/styles` | Static Next.js pages, views, typed API client, and visual tokens |
 | `web/DESIGN.md` | Interface decisions and research references |
 | `desktop/` | Tauri launcher, bundled Python sidecar build, native package |
@@ -223,12 +206,12 @@ idempotency key. Unknown outcomes are not sent again automatically.
 
 ### 5.1 Prototype graph state
 
-`GraphState` in `orchestration/nodes.py` contains `user_id`, `message`, `intent`,
+`GraphState` in `orchestration/prototype/nodes.py` contains `user_id`, `message`, `intent`,
 `service`, `arguments`, `execution_result`, `execution_status`,
 `verification_result`, `verification_status`, `feedback`, `retry_count`, and
 `final_response`. The notification graph has `task_id`, `request`,
 `notifications`, and `final_response`. The runtime owns session, task, and event
-records in `orchestration/store.py`. The read graph retains the legacy
+records in `orchestration/core/store.py`. The read graph retains the legacy
 `notifications` key for checkpoint compatibility and adds `observations` and
 `source_status` for other read workflows, plus artifact path and bounded context
 excerpt, and `gmail_response` for planned Gmail header reads. Model budgets and
@@ -260,17 +243,17 @@ GitHub token must be a classic personal access token with `notifications` scope.
 Set `ORIN_API_TOKEN` for the local API. See README for complete commands and
 configuration. Use `uv run python -m pytest -q` for credential-free tests and
 build the UI with `cd web && npm ci && npm run build`. Start the combined local
-server with `uv run python -m orchestration.control_center` from the project root.
+server with `uv run python -m orchestration.interfaces.control_center` from the project root.
 The terminal prints a one-time pairing code; restarting issues a new code.
 Use
-`uv run python -m evaluation.benchmark` for the scripted comparison. A small
+`uv run python -m evaluation.suites.benchmark` for the scripted comparison. A small
 local Ollama model can be set as `ORIN_FALLBACK_MODEL`. Run
-`uv run python -m evaluation.learning` for the credential-free skill adoption
+`uv run python -m evaluation.suites.learning` for the credential-free skill adoption
 and rollback demonstration. Google read adapters use independent desktop OAuth
 grants with refresh tokens in the OS credential store and matching
 `ORIN_*_ALLOWED_USERS` grants. Short-lived environment access tokens remain
-overrides. Run `uv run python -m evaluation.phase4_search` for the synthetic
-cross-source search fixture and `uv run python -m orchestration.schedule_worker`
+overrides. Run `uv run python -m evaluation.suites.phase4_search` for the synthetic
+cross-source search fixture and `uv run python -m orchestration.autonomy.schedule_worker`
 to dispatch due jobs. See `README.md` and `INTEGRATIONS.md` for setup and scopes.
 
 ---
@@ -494,8 +477,9 @@ Do not start with 15 integrations, six agents, and three frontends.
 ## 10. Conventions
 
 - **Package manager:** `uv` only. Add deps with `uv add`; commit `uv.lock`.
-- **Python style:** small pure functions in `orchestration/nodes.py`, model/prompt setup in
-  `orchestration/agents.py`, contracts in `orchestration/schema.py`, wiring in `orchestration/graph.py`.
+- **Python style:** small pure functions in `orchestration/prototype/nodes.py`, model/prompt setup in
+  `orchestration/core/agents.py`, contracts in `orchestration/core/schema.py`, wiring in
+  `orchestration/prototype/graph.py`.
 - **State changes:** if you add/rename a `GraphState` key, update every writer,
   reader, graph edge, and the table in §5.2 of this file.
 - **Model access:** go through a single provider/model configuration point.

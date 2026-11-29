@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from orchestration import api
+from orchestration.interfaces import api
 from orchestration.runtime import Runtime
 
 

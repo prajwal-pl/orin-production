@@ -5,10 +5,10 @@ import os
 
 import uvicorn
 
-from orchestration.api import app
+from orchestration.interfaces.api import app
 from orchestration.config import load_environment
-from orchestration.web_assets import WEB_OUTPUT
-from orchestration.web_auth import web_auth
+from orchestration.interfaces.web_assets import WEB_OUTPUT
+from orchestration.interfaces.web_auth import web_auth
 
 
 def main() -> None:

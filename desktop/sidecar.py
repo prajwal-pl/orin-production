@@ -4,7 +4,7 @@ import os
 import threading
 import time
 
-from orchestration.control_center import main
+from orchestration.interfaces.control_center import main
 
 
 def _exit_with_parent(pid: int) -> None:

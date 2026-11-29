@@ -9,12 +9,12 @@ from time import perf_counter
 from typing import Awaitable, Callable
 from unittest.mock import patch
 
-from orchestration.agents import ModelCapabilities, ProviderResult, invoke_result
-from orchestration.github import summarize_notifications
-from orchestration.model_budget import ModelRecord, ModelRouter, TaskBudget
-from orchestration.schema import NotificationSummary
+from orchestration.core.agents import ModelCapabilities, ProviderResult, invoke_result
+from orchestration.integrations.github import summarize_notifications
+from orchestration.core.model_budget import ModelRecord, ModelRouter, TaskBudget
+from orchestration.core.schema import NotificationSummary
 
-FIXTURE_PATH = Path(__file__).parent / "fixtures" / "v1.json"
+FIXTURE_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "v1.json"
 
 
 @dataclass(frozen=True)

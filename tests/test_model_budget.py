@@ -2,16 +2,16 @@ from collections import deque
 
 import pytest
 
-from orchestration.agents import (
+from orchestration.core.agents import (
     ModelCapabilities,
     ProviderCallError,
     ProviderResult,
     invoke_result,
 )
-from orchestration.model_budget import BudgetExhausted, ModelRecord, ModelRouter, TaskBudget
+from orchestration.core.model_budget import BudgetExhausted, ModelRecord, ModelRouter, TaskBudget
 from orchestration.runtime import Runtime
-from orchestration.schema import NotificationSummary
-from orchestration.store import TaskStore
+from orchestration.core.schema import NotificationSummary
+from orchestration.core.store import TaskStore
 
 
 class ScriptedBackend:

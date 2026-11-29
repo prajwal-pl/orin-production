@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from orchestration.store import TaskStore
+from orchestration.core.store import TaskStore
 
 CATEGORIES = frozenset({"episodic", "semantic", "procedural", "preference", "working"})
 RETENTION_DAYS = {"episodic": 30, "semantic": None, "procedural": None,

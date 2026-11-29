@@ -6,7 +6,7 @@ from urllib.parse import quote, urlparse
 
 import httpx
 
-from orchestration.integrations import MissingCredential
+from orchestration.integrations.sources import MissingCredential
 
 
 @dataclass(frozen=True)

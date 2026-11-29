@@ -15,7 +15,7 @@ from typing import Awaitable, Callable
 
 from mcp import Client, StdioServerParameters
 
-from orchestration.policy import PolicyDenied, PolicyStore
+from orchestration.autonomy.policy import PolicyDenied, PolicyStore
 
 
 @dataclass(frozen=True)

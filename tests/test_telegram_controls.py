@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from orchestration import bot
+from orchestration.interfaces.telegram import bot
 from orchestration.runtime import Runtime
 
 
@@ -83,7 +83,7 @@ async def test_approve_rejects_other_owner_and_expired_approval(local_db, monkey
     assert "couldn't find" in _reply(update)
 
     approval = _approval(service, "123", ttl_seconds=1)
-    monkeypatch.setattr("orchestration.policy.time.time",
+    monkeypatch.setattr("orchestration.autonomy.policy.time.time",
                         lambda: approval["expires_at"] + 1)
     update = _update()
     await bot.telegram_approve(update, _context(approval["id"], "confirm"))

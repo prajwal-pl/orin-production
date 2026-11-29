@@ -4,8 +4,10 @@ from unittest.mock import AsyncMock
 import pytest
 
 import main
-from orchestration import agents, bot, nodes
-from orchestration.schema import Classification, Verifier
+from orchestration.core import agents
+from orchestration.interfaces.telegram import bot
+from orchestration.prototype import nodes
+from orchestration.core.schema import Classification, Verifier
 
 
 @pytest.fixture

@@ -8,13 +8,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from orchestration import runtime
-from orchestration import integrations
-from orchestration import agents
-from orchestration.api import app
-from orchestration.integrations import (GmailReadResult, fetch_calendar, fetch_drive, fetch_gmail,
+from orchestration.integrations import sources
+from orchestration.core import agents
+from orchestration.interfaces.api import app
+from orchestration.integrations.sources import (GmailReadResult, fetch_calendar, fetch_drive, fetch_gmail,
                                         fetch_gmail_request, plan_gmail_request)
 from orchestration.runtime import Runtime, task_kind, task_reply
-from orchestration.skills import BRIEFING_NAME
+from orchestration.core.skills import BRIEFING_NAME
 
 
 @pytest.mark.asyncio
@@ -233,8 +233,8 @@ async def test_cross_source_briefing_correction_adoption_and_rollback(integratio
 
 
 def test_saved_briefing_order_can_precede_future_sources(integration_env):
-    from orchestration.integrations import summarize_evidence
-    from orchestration.skills import validate_briefing
+    from orchestration.integrations.sources import summarize_evidence
+    from orchestration.core.skills import validate_briefing
 
     procedure = validate_briefing({"source_order": ["calendar", "gmail"]})
     items = [{"source": "calendar", "source_id": "c", "title": "Calendar item", "detail": "", "url": ""},
@@ -278,7 +278,7 @@ async def test_gmail_http_adapter_runs_through_shared_runtime(integration_env, m
         raise AssertionError("Unexpected request")
 
     original_client = httpx.AsyncClient
-    monkeypatch.setattr(integrations.httpx, "AsyncClient", lambda **kwargs: original_client(
+    monkeypatch.setattr(sources.httpx, "AsyncClient", lambda **kwargs: original_client(
         **(kwargs | {"transport": httpx.MockTransport(handle)})))
     service = Runtime(integration_env)
     task = await service.submit("local", "mail", "Show my unread Gmail inbox")
@@ -377,7 +377,7 @@ async def test_briefing_resume_reuses_checkpointed_sources(integration_env, monk
 
 @pytest.mark.asyncio
 async def test_telegram_briefing_uses_same_runtime(integration_env, monkeypatch):
-    from orchestration import bot
+    from orchestration.interfaces.telegram import bot
 
     monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", "123")
     monkeypatch.setenv("ORIN_GITHUB_ALLOWED_USERS", "123")
