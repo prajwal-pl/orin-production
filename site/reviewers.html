@@ -89,7 +89,7 @@ orin-desktop</code></pre>
           <li>Approve the scopes. Google redirects to the local loopback listener.</li>
           <li>Return to the workbench. The connection status should show the granted capabilities.</li>
         </ol>
-        <p>The OAuth app is published in production, but Google verification is pending. If Google shows an unverified-app warning, that is expected until branding and data-access verification finish. Reviewers can be added to the test-user allowlist if Google requires it.</p>
+        <p>The OAuth app is published in production, but Google verification is pending. If Google shows an unverified-app warning, that is expected until branding and data-access verification finish. Google also applies a 100-user lifetime cap for unapproved sensitive or restricted scopes. Reviewers can be added to the test-user allowlist if Google requires it.</p>
 
         <h2 id="read">Read test</h2>
         <ol>

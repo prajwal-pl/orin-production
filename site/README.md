@@ -67,7 +67,7 @@ Use a monitored mailbox for the public support/privacy/security address. The cur
 - Publishing status: **Production** (moved from Testing)
 - Search Console: URL-prefix property `https://orin-web-zeta.vercel.app/` verified with the HTML meta tag on 29 November 2026
 - Branding verification: **needs a retry after Google’s domain-registration propagation window**. The first attempt reported that the home-page URL was not registered to the owner; Google asks for up to 24 hours after Search Console verification before retrying.
-- Data-access verification: blocked until branding is verified.
+- Data-access verification: blocked until branding is verified. The Audience page currently reports a **1 user / 100 user lifetime cap** for unapproved sensitive or restricted scopes.
 - Scope classification from Google: `drive.file` non-sensitive; Calendar read/write and `gmail.send` sensitive; `drive.metadata.readonly` and `gmail.metadata` restricted. Restricted scopes may require a security assessment.
 
 The meta tag is in `index.html`; keep it in place so Search Console ownership remains verified.
