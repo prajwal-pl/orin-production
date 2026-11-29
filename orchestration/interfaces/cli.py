@@ -4,12 +4,15 @@ import argparse
 import asyncio
 import os
 
+from orchestration import settings as runtime_settings
 from orchestration.config import load_environment
+from orchestration.logging_setup import configure_logging
 from orchestration.runtime import Runtime, task_reply
 
 
 async def run_command(request: str, session_id: str):
     load_environment()
+    runtime_settings.apply_settings_environment()
     service = Runtime()
     owner = os.getenv("ORIN_CLI_USER", "local")
     task = await service.submit(owner, session_id, request)
@@ -19,6 +22,7 @@ async def run_command(request: str, session_id: str):
 
 async def resume_command(task_id: str):
     load_environment()
+    runtime_settings.apply_settings_environment()
     service = Runtime()
     owner = os.getenv("ORIN_CLI_USER", "local")
     result = await service.run(owner, task_id)
@@ -26,6 +30,7 @@ async def resume_command(task_id: str):
 
 
 def main():
+    configure_logging()
     parser = argparse.ArgumentParser(description="Run an Orin task")
     parser.add_argument("request", nargs="?")
     parser.add_argument("--session", default="cli")

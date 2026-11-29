@@ -33,6 +33,7 @@ struct DesktopState {
     child: Mutex<Option<CommandChild>>,
     status: Mutex<RuntimeStatus>,
     generation: Mutex<u64>,
+    setup_token: Mutex<String>,
 }
 
 impl Default for DesktopState {
@@ -44,6 +45,7 @@ impl Default for DesktopState {
                 "Preparing the local service…",
             )),
             generation: Mutex::new(0),
+            setup_token: Mutex::new(String::new()),
         }
     }
 }
@@ -151,7 +153,10 @@ fn start_runtime(app: AppHandle) -> Result<(), String> {
     let owner = std::env::var("ORIN_API_USER").unwrap_or_else(|_| "local".into());
     let token = std::env::var("ORIN_API_TOKEN")
         .unwrap_or_else(|_| format!("{}{}", uuid::Uuid::new_v4(), uuid::Uuid::new_v4()));
+    let setup_token = std::env::var("ORIN_SETUP_TOKEN")
+        .unwrap_or_else(|_| format!("{}{}", uuid::Uuid::new_v4(), uuid::Uuid::new_v4()));
     let state = app.state::<DesktopState>();
+    *state.setup_token.lock().unwrap() = setup_token.clone();
     let generation = {
         let mut guard = state.generation.lock().unwrap();
         *guard += 1;
@@ -164,6 +169,7 @@ fn start_runtime(app: AppHandle) -> Result<(), String> {
         .args(["--port", &port.to_string()])
         .env("ORIN_API_TOKEN", &token)
         .env("ORIN_API_USER", &owner)
+        .env("ORIN_SETUP_TOKEN", &setup_token)
         .env("ORIN_PARENT_PID", std::process::id().to_string())
         .set_process_group(true)
         .kill_on_drop(true);
@@ -246,8 +252,10 @@ fn start_runtime(app: AppHandle) -> Result<(), String> {
                         "The local service stopped unexpectedly. Restart it to continue."
                     };
                     publish(&app, RuntimeStatus::new("failed", detail));
-                    if let Some(window) = app.get_webview_window("workbench") {
-                        let _ = window.close();
+                    for label in ["workbench", "setup"] {
+                        if let Some(window) = app.get_webview_window(label) {
+                            let _ = window.close();
+                        }
                     }
                     if let Some(window) = app.get_webview_window("launcher") {
                         let _ = window.show();
@@ -274,8 +282,10 @@ fn stop(app: &AppHandle) {
     if let Some(child) = state.child.lock().unwrap().take() {
         let _ = child.kill();
     }
-    if let Some(window) = app.get_webview_window("workbench") {
-        let _ = window.close();
+    for label in ["workbench", "setup"] {
+        if let Some(window) = app.get_webview_window(label) {
+            let _ = window.close();
+        }
     }
     if let Some(window) = app.get_webview_window("launcher") {
         let _ = window.show();
@@ -300,6 +310,70 @@ fn stop_runtime(app: AppHandle) {
 fn restart_runtime(app: AppHandle) -> Result<(), String> {
     stop(&app);
     start_runtime(app)
+}
+
+#[tauri::command]
+fn app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
+fn setup_status(app: AppHandle) -> bool {
+    let state = app.state::<DesktopState>();
+    let status = state.status.lock().unwrap().clone();
+    if status.state != "ready" {
+        return false;
+    }
+    let Some(url) = status.url else {
+        return false;
+    };
+    let token = state.setup_token.lock().unwrap().clone();
+    let client = match reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(3))
+        .build()
+    {
+        Ok(client) => client,
+        Err(_) => return false,
+    };
+    client
+        .get(format!("{url}/setup/status"))
+        .header("X-Orin-Setup", token)
+        .send()
+        .and_then(|response| response.error_for_status())
+        .and_then(|response| response.json::<serde_json::Value>())
+        .ok()
+        .and_then(|body| body.get("completed").and_then(|value| value.as_bool()))
+        .unwrap_or(false)
+}
+
+#[tauri::command]
+fn open_setup(app: AppHandle) -> Result<(), String> {
+    let state = app.state::<DesktopState>();
+    let status = state.status.lock().unwrap().clone();
+    if status.state != "ready" {
+        return Err("The local service is not ready".into());
+    }
+    let url = status.url.ok_or("The local URL is unavailable")?;
+    let token = state.setup_token.lock().unwrap().clone();
+    let target = format!("{url}/setup#token={token}");
+    if let Some(window) = app.get_webview_window("setup") {
+        window.show().map_err(|error| error.to_string())?;
+        window.set_focus().map_err(|error| error.to_string())?;
+    } else {
+        let parsed = target
+            .parse()
+            .map_err(|error| format!("Invalid setup URL: {error}"))?;
+        WebviewWindowBuilder::new(&app, "setup", WebviewUrl::External(parsed))
+            .title("Orin Setup")
+            .inner_size(900.0, 760.0)
+            .min_inner_size(560.0, 520.0)
+            .build()
+            .map_err(|error| error.to_string())?;
+    }
+    if let Some(window) = app.get_webview_window("launcher") {
+        let _ = window.hide();
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -342,12 +416,18 @@ pub fn run() {
             runtime_status,
             stop_runtime,
             restart_runtime,
+            app_version,
+            setup_status,
+            open_setup,
             open_workbench
         ])
         .on_window_event(|window, event| {
-            if window.label() == "workbench" && matches!(event, tauri::WindowEvent::Destroyed) {
+            if matches!(event, tauri::WindowEvent::Destroyed)
+                && matches!(window.label(), "workbench" | "setup")
+            {
                 if let Some(launcher) = window.app_handle().get_webview_window("launcher") {
                     let _ = launcher.show();
+                    let _ = launcher.set_focus();
                 }
             }
         })

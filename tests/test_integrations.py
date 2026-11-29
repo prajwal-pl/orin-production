@@ -379,6 +379,7 @@ async def test_briefing_resume_reuses_checkpointed_sources(integration_env, monk
 async def test_telegram_briefing_uses_same_runtime(integration_env, monkeypatch):
     from orchestration.interfaces.telegram import bot
 
+    monkeypatch.delenv("ORIN_API_USER", raising=False)
     monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", "123")
     monkeypatch.setenv("ORIN_GITHUB_ALLOWED_USERS", "123")
     for key in ("GMAIL", "DRIVE", "CALENDAR"):

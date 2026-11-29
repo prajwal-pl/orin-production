@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarDays,
   Command,
@@ -88,10 +88,20 @@ export function Shell({
   children: React.ReactNode;
 }) {
   const active = navigation.find((item) => item.id === view)!;
+  const [version, setVersion] = useState("");
 
   useEffect(() => {
     document.title = `${active.label} · Orin`;
   }, [active.label]);
+
+  useEffect(() => {
+    fetch("/health", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body) => {
+        if (body && typeof body.version === "string") setVersion(body.version);
+      })
+      .catch(() => {});
+  }, []);
 
   const links = (group: "workspace" | "manage") =>
     navigation
@@ -191,6 +201,7 @@ export function Shell({
         <footer className="app-footer">
           <span>
             <span className="footer-mark" /> PRIVATE LOCAL RUNTIME
+            {version && <span className="app-version">v{version}</span>}
           </span>
           <span>Updated {formatDate(lastUpdated?.toISOString())}</span>
         </footer>

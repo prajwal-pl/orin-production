@@ -5,11 +5,30 @@ const elements = {
   title: document.querySelector("#status-title"),
   detail: document.querySelector("#status-detail"),
   open: document.querySelector("#open"),
+  setup: document.querySelector("#setup"),
   restart: document.querySelector("#restart"),
   stop: document.querySelector("#stop"),
   url: document.querySelector("#url"),
   copy: document.querySelector("#copy"),
 };
+
+let setupComplete = false;
+
+function refreshSetup() {
+  if (elements.status.dataset.state !== "ready") {
+    elements.setup.disabled = true;
+    return;
+  }
+  invoke("setup_status")
+    .then((complete) => {
+      setupComplete = complete;
+      elements.setup.disabled = false;
+      elements.setup.textContent = complete ? "Connections / setup" : "Finish setup";
+    })
+    .catch(() => {
+      elements.setup.disabled = true;
+    });
+}
 
 function render(status) {
   const labels = {
@@ -26,12 +45,23 @@ function render(status) {
   elements.open.disabled = status.state !== "ready";
   elements.copy.disabled = !status.url;
   elements.stop.disabled = status.state === "stopped";
+  refreshSetup();
 }
+
+window.setInterval(refreshSetup, 3000);
 
 listen("runtime-status", ({ payload }) => render(payload));
 invoke("runtime_status").then(render);
+invoke("app_version")
+  .then((version) => {
+    document.querySelector("#version").textContent = version;
+  })
+  .catch(() => {});
 elements.open.addEventListener("click", () =>
   invoke("open_workbench").catch(showError),
+);
+elements.setup.addEventListener("click", () =>
+  invoke("open_setup").catch(showError),
 );
 elements.restart.addEventListener("click", () =>
   invoke("restart_runtime").catch(showError),

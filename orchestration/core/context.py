@@ -20,7 +20,8 @@ LAYER_PRIORITY: dict[ContextLayer, int] = {
     "archived": 4,
 }
 _SECRET_PATTERN = re.compile(
-    r"(?i)(?:gh[pousr]_[A-Za-z0-9_]{20,}|sk-or-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._~-]{20,})"
+    r"(?i)(?:gh[pousr]_[A-Za-z0-9_]{20,}|sk-or-[A-Za-z0-9_-]{20,}|"
+    r"\d{6,}:[A-Za-z0-9_-]{30,}|Bearer\s+[A-Za-z0-9._~-]{20,})"
 )
 _SAFE_NAME = re.compile(r"[A-Za-z0-9_-]+")
 

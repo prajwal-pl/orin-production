@@ -152,6 +152,26 @@ reads run through the same runtime. Argument-taking MCP tools remain in the
 control center/API. Discord and Slack channel adapters remain gated on verified
 account linking and channel authorization.
 
+Stage 1 adds the self-hosted preview shell around that runtime. Non-secret
+settings live in `~/.orion/config/settings.toml`; application secrets
+(Telegram token, OpenRouter key) live in the OS keyring under `orin.runtime`.
+Environment variables remain the highest-precedence override. A loopback
+`/setup` wizard (HTTP API plus `setup.html`) validates models, captures the
+Telegram owner, connects Google with per-capability consent, optionally grants
+prepared write actions, and marks setup complete. The wizard is gated by
+`ORIN_SETUP_TOKEN`; the desktop launcher generates it, while source installs set
+it explicitly. `orchestration/interfaces/service.py` supervises uvicorn, the web
+assets, and optional Telegram polling in one process; the desktop sidecar uses
+it. Logging is rotated and redacted under `~/.orion/logs`; `orchestration.backup`
+and `orchestration.diagnostics` provide local export/restore and a support
+bundle. Telegram's numeric user ID is the channel credential, not the data
+owner: after setup, tasks, approvals, Google tokens, and policy grants use the
+configured local owner. Pre-wizard Telegram-ID-scoped data is not automatically
+migrated. Preview Google builds may embed one shared test-mode OAuth client; the
+Google test-user allowlist is the access boundary. CI builds Linux packages and
+preview macOS/Windows bundles; the latter are not verified. The project license
+and external tester validation remain open.
+
 ## 4. Repository map
 
 | File | Responsibility |
@@ -159,20 +179,24 @@ account linking and channel authorization.
 | `main.py` | Telegram startup and handlers |
 | `orchestration/runtime.py` | Shared execution, checkpoints, recovery |
 | `orchestration/config.py` | Launch-directory-independent local environment loading |
+| `orchestration/settings.py` | Non-secret settings, keyring secrets, env precedence |
+| `orchestration/logging_setup.py`, `orchestration/diagnostics.py`, `orchestration/backup.py` | Redacted logs, support bundle, and WAL-safe local backup/restore |
 | `orchestration/db.py` | Shared SQLite connection setup and WAL journal mode |
 | `orchestration/core/` | Agents, planner, context, memory, budgets, skills, store, schemas, productivity |
 | `orchestration/integrations/` | Evidence contract (`sources.py`), GitHub, Google, sync, search, optional reads |
 | `orchestration/autonomy/` | Policy, actions, local tools, MCP, schedules, delegation, schedule worker |
-| `orchestration/interfaces/` | API, CLI, control center, web auth/assets |
-| `orchestration/interfaces/telegram/` | Telegram adapter (`bot.py`) and conversational formatting (`ui.py`) |
+| `orchestration/interfaces/` | API, setup wizard, supervised service, CLI, control center, web auth/assets |
+| `orchestration/interfaces/telegram/` | Telegram app builder, supervisor, adapter (`bot.py`), and formatting (`ui.py`) |
 | `orchestration/prototype/` | Phase 0 mock graph topology and nodes |
 | `evaluation/fixtures/` | Synthetic fixtures |
 | `evaluation/suites/` | Benchmark, learning, and cross-source scenarios |
 | `web/app`, `web/components`, `web/lib`, `web/styles` | Static Next.js pages, views, typed API client, and visual tokens |
 | `web/DESIGN.md` | Interface decisions and research references |
-| `desktop/` | Tauri launcher, bundled Python sidecar build, native package |
+| `desktop/` | Tauri launcher, setup window, bundled Python sidecar build, native package |
+| `docs/` | Preview quickstart, troubleshooting, privacy, threat model, Google test users |
+| `.github/workflows/ci.yml` | Python, web, and preview desktop build matrix |
 | `tests/` | Credential-free workflow and adapter tests |
-| `TODO.md` | Phase checklists and completion criteria |
+| `TODO.md` | Phase and release-stage checklists and completion criteria |
 | `INTEGRATIONS.md` | Integration research and connector roadmap |
 
 ## 5. How execution works
@@ -188,7 +212,9 @@ can read during writes. A running task records the owning process ID; a cancelle
 or interrupted coroutine releases that claim as paused, and a stale same-process
 claim is recoverable.
 
-Telegram is authorized before task submission. GitHub notifications, Gmail inbox
+Telegram is authorized before task submission. The configured local owner owns
+tasks, grants, and Google credentials; the Telegram user ID only authorizes the
+channel (legacy installs without a settings file keep Telegram-ID scoping). GitHub notifications, Gmail inbox
 headers, Drive metadata, Calendar events, optional source reads, meeting prep,
 follow-up queues, and daily briefings use the shared
 read graph. Each source has an owner grant and token setting. Daily briefings
@@ -445,8 +471,18 @@ Do not start with 15 integrations, six agents, and three frontends.
   GitHub/Gmail requests outside the implemented workflows are not executed; the
   capability planner can clarify or refuse, and never claims an action ran.
 - Google uses desktop OAuth with PKCE, independent scopes and OS credential
-  storage. The External Testing refresh tokens expire after seven days. The
-  capability API reports local configuration, not current provider acceptance.
+  storage. The External Testing refresh tokens expire after seven days. Packaged
+  preview builds may embed one shared Orin OAuth client injected at build time;
+  testers must be added to the Google test-user list, and the client JSON is
+  never committed. A runtime `ORIN_GOOGLE_CLIENT_FILE` overrides the bundled
+  client. The capability API reports local configuration, not current provider
+  acceptance.
+- Stage 1 is a self-hosted Linux-first preview. The setup API requires
+  `ORIN_SETUP_TOKEN`; the macOS and Windows bundles are CI previews, not
+  verified; installers are unsigned. The shared Google client is test-mode, and
+  testers must be on the test-user list. The wizard unifies new Telegram activity
+  under the configured local owner, but legacy Telegram-ID-scoped data is not
+  migrated. The project license and 20–50-tester validation remain open.
 - The API supports a single configured owner for its bearer token and must be
   bound to localhost. Cancellation applies to pending and paused tasks.
 - Telegram approval review is exact and owner-scoped. The slash-command path is
@@ -540,11 +576,12 @@ Do not start with 15 integrations, six agents, and three frontends.
 
 ### Next milestone
 
-Verify packaged desktop start, stop, restart, and notification behavior on each
-target OS. Then complete conditional Discord/Slack channel linking only with
-verified account ownership and channel authorization. Phase 6 hardening follows.
-Optional read adapters still need live verification; do not describe
-fixture-only integrations as live supported.
+Finish Stage 1 external validation: choose the project license, verify macOS and
+Windows packages, run the 20–50-tester onboarding cohort, and close the
+remaining Stage 1 checklist items in `TODO.md`. Then complete conditional
+Discord/Slack channel linking only with verified account ownership and channel
+authorization. Phase 6 hardening follows. Optional read adapters still need live
+verification; do not describe fixture-only integrations as live supported.
 
 ---
 

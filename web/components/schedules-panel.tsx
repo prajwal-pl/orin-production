@@ -24,7 +24,10 @@ export function SchedulesPanel({
   const [dailyTime, setDailyTime] = useState("09:00");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const detectedTimezone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const timezone =
+    detectedTimezone === "Asia/Calcutta" ? "Asia/Kolkata" : detectedTimezone;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

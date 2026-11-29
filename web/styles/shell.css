@@ -338,6 +338,11 @@
   border: 1.5px solid #c88561;
   border-radius: 50%;
 }
+.app-version {
+  margin-left: 7px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
 .boot-screen {
   display: flex;
   align-items: center;

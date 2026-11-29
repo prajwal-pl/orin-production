@@ -200,3 +200,10 @@ def test_imaginary_meeting_preparation_and_follow_up_queue_have_citations():
         prepare_meeting("alice", meeting, [dict(gmail, owner="bob")])
     with pytest.raises(ValueError, match="metadata only"):
         follow_up_queue("alice", [dict(gmail, content_kind="body")])
+
+
+def test_legacy_browser_timezone_is_stored_canonically(tmp_path):
+    store = ScheduledJobStore(tmp_path / "schedules.db")
+    job = store.create_daily("local", "web:local", "Daily briefing",
+                             "Asia/Calcutta", 9, 0)
+    assert job["timezone"] == "Asia/Kolkata"

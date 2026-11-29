@@ -16,6 +16,13 @@ def disable_live_planner(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def isolate_runtime_settings(tmp_path, monkeypatch):
+    """Never read the developer's real settings or owner during tests."""
+    monkeypatch.setenv("ORIN_SETTINGS_PATH", str(tmp_path / "settings.toml"))
+    monkeypatch.delenv("ORIN_API_USER", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def reset_telegram_selection():
     ui.reset_state()
     try:

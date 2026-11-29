@@ -133,7 +133,9 @@ class LangChainBackend:
     async def invoke(self, role: str, model: str, message: str) -> ProviderResult:
         if model.startswith("ollama:"):
             local_model = ChatOllama(
-                model=model.removeprefix("ollama:"), num_predict=384, temperature=0,
+                model=model.removeprefix("ollama:"),
+                base_url=os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434"),
+                num_predict=384, temperature=0,
             ).with_structured_output(SCHEMAS[role], method="json_schema", include_raw=True)
             result = await local_model.ainvoke([
                 ("system", PROMPTS[role]), ("user", message),

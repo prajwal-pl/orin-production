@@ -11,6 +11,7 @@ from orchestration.prototype.nodes import GraphState
 from orchestration.autonomy.policy import PolicyDenied
 from orchestration.runtime import Runtime
 from orchestration.interfaces.telegram import ui
+from orchestration.settings import load_settings
 
 logger = logging.getLogger(__name__)
 PROVIDER_ERROR_REPLY = "I could not process that request right now. Please try again later."
@@ -37,6 +38,23 @@ def is_authorized(update: Update) -> bool:
     return update.effective_user is not None and update.effective_user.id in allowed_user_ids()
 
 
+def runtime_owner(telegram_id: int | str) -> str:
+    """Resolve the single local data owner for this Telegram channel.
+
+    The Telegram user ID is the channel credential, not the storage identity.
+    A configured owner or a completed setup uses that owner so the wizard's
+    Google grants and the web/CLI data are shared. Legacy installs without a
+    settings file keep their Telegram-ID-scoped data.
+    """
+    configured = os.getenv("ORIN_API_USER", "").strip()
+    if configured:
+        return configured
+    settings = load_settings()
+    if settings.setup_completed and settings.owner.strip():
+        return settings.owner
+    return str(telegram_id)
+
+
 async def safe_reply(message, reply: str):
     try:
         await message.reply_text(reply)
@@ -53,7 +71,7 @@ async def telegram_bot_message(update: Update, context: ContextTypes.DEFAULT_TYP
     if not update.message.text:
         return
 
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     message_id = getattr(update.message, "message_id", None)
     key = f"telegram:{owner}:{message_id}" if message_id is not None else None
@@ -89,7 +107,7 @@ async def telegram_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     optional = (
         "\n\nYou can also use commands if you prefer: /status, /resume, /cancel, "
@@ -104,7 +122,7 @@ async def telegram_task_status(update: Update, context: ContextTypes.DEFAULT_TYP
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     if not _args(context):
         await safe_reply(update.message, ui.tasks_reply(service, owner))
@@ -123,7 +141,7 @@ async def telegram_resume_task(update: Update, context: ContextTypes.DEFAULT_TYP
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     if not _args(context):
         await safe_reply(update.message, ui.tasks_reply(service, owner))
@@ -149,7 +167,7 @@ async def telegram_approvals(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     await safe_reply(update.message, ui.approvals_reply(service, owner))
 
@@ -160,7 +178,7 @@ async def telegram_approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -204,7 +222,7 @@ async def telegram_deny(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -229,7 +247,7 @@ async def telegram_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -255,7 +273,7 @@ async def telegram_schedules(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     await safe_reply(update.message, ui.schedules_reply(service, owner))
 
@@ -266,7 +284,7 @@ async def telegram_unschedule(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -288,7 +306,7 @@ async def telegram_mcp_calls(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     await safe_reply(update.message, ui.mcp_reply(service, owner))
 
@@ -299,7 +317,7 @@ async def telegram_mcp_confirm(update: Update, context: ContextTypes.DEFAULT_TYP
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -328,7 +346,7 @@ async def telegram_mcp_deny(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -352,7 +370,7 @@ async def telegram_actions(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     await safe_reply(update.message, ui.actions_reply(service, owner))
 
@@ -363,7 +381,7 @@ async def telegram_run_action(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:
@@ -403,7 +421,7 @@ async def telegram_reconcile_action(update: Update, context: ContextTypes.DEFAUL
     if not is_authorized(update):
         await safe_reply(update.message, DENIED_REPLY)
         return
-    owner = str(update.effective_user.id)
+    owner = runtime_owner(update.effective_user.id)
     service = Runtime()
     args = _args(context)
     if not args:

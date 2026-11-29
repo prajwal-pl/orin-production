@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14"
+  NODE_VERSION: "22"
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run credential-free tests
+        run: uv run pytest -q
+
+  web:
+    name: Web control center
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Static export build
+        run: npm run build
+
+  desktop-linux:
+    name: Desktop build (Linux .deb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            desktop/package-lock.json
+      - name: Install Python, web, and desktop dependencies
+        run: |
+          uv sync --locked
+          cd web && npm ci
+          cd ../desktop && npm ci
+      # No Google OAuth client secret is required. The sidecar build warns and
+      # continues without the shared preview client; a runtime
+      # ORIN_GOOGLE_CLIENT_FILE still overrides the bundled client.
+      - name: Freeze the Python sidecar and build the Debian bundle
+        run: |
+          cd desktop
+          npm run sidecar
+          npx tauri build --bundles deb
+      - name: Write SHA256 checksum
+        run: |
+          cd desktop/src-tauri/target/release/bundle/deb
+          sha256sum *.deb > SHA256SUMS
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: orin-linux-deb
+          path: |
+            desktop/src-tauri/target/release/bundle/deb/*.deb
+            desktop/src-tauri/target/release/bundle/deb/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop-preview:
+    name: Desktop preview build (${{ matrix.os }})
+    # macOS and Windows bundles are preview-only until they are installed and
+    # smoke-tested on clean machines. Do not gate the workflow on them yet.
+    continue-on-error: true
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            artifact: orin-macos-preview
+            bundles: |
+              desktop/src-tauri/target/release/bundle/dmg/*.dmg
+              desktop/src-tauri/target/release/bundle/macos/*.app
+          - os: windows-latest
+            artifact: orin-windows-preview
+            bundles: |
+              desktop/src-tauri/target/release/bundle/msi/*.msi
+              desktop/src-tauri/target/release/bundle/nsis/*.exe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            desktop/package-lock.json
+      - name: Install Python, web, and desktop dependencies
+        run: |
+          uv sync --locked
+          cd web && npm ci
+          cd ../desktop && npm ci
+      # Same freeze/build steps as Linux. The shared Google OAuth client is
+      # optional here too; the sidecar build prints a warning and continues.
+      - name: Freeze the Python sidecar and build the native bundle
+        run: |
+          cd desktop
+          npm run build
+      - name: Upload preview bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.bundles }}
+          if-no-files-found: warn
+          retention-days: 14

@@ -160,13 +160,13 @@ What already supports a preview:
 - Configuration discovery works outside the repository, Google tokens use the OS keyring, and pairing is loopback-only with CSRF protection.
 - 190 credential-free tests pass, evaluation suites are reproducible, and isolated-database package smoke tests have been run.
 
-What blocks a credible first-user release:
+What blocked a credible first-user release at the start of Stage 1. The checklists below now close most of these gaps; remaining unchecked items are the current blockers.
 
 | Area | Current state | Stage 1 gap |
 |---|---|---|
 | Onboarding | Developer setup: edit `.env`, build the UI, run shell commands | First-run wizard; no shell required |
 | Telegram | Bot token from env; static `TELEGRAM_ALLOWED_USER_IDS`; separate `main.py` poller | Launcher-managed bot, token validation, owner capture, start/stop/status |
-| Google | Desktop OAuth in External Testing; CLI-only connect; 7-day refresh tokens; BYO Cloud project/client JSON | Preview client + test-user provisioning; in-app connect/reconnect and expiry warning |
+| Google | Desktop OAuth in External Testing; CLI-only connect; 7-day refresh tokens; shared preview client bundled at build time | In-app connect/reconnect and expiry warning; test-user provisioning and rotation runbook |
 | Models | `ORIN_MODEL` / `ORIN_FALLBACK_MODEL` from env; no validation UI | Validated BYO OpenRouter key or Ollama detection; keyring storage |
 | Desktop | Tauri launcher; frozen sidecar; Linux `.deb` only; no signing, updater, or wizard; starts only the control center | One supervised service (web + optional bot); macOS/Windows packages; versioning; install smoke tests |
 | Web | Static export served on loopback; pairing code printed to a terminal; in-memory browser sessions | Launcher surfaces URL/code; restart semantics documented; no remote web in Stage 1 |
@@ -199,76 +199,86 @@ What blocks a credible first-user release:
 
 #### A. Setup, settings, and secrets
 
-- [ ] Define `~/.orion/config/settings.toml` for non-secret settings (owner, model IDs, Ollama URL, Telegram bot username, Google client path, UI preferences).
-- [ ] Store application secrets in the OS keyring (Telegram bot token, OpenRouter key, optional Google client secret), with environment variables remaining the highest-precedence override for CI and advanced users.
-- [ ] Keep `.env` compatibility and migrate existing values into keyring/settings on first run without losing data; back up config and databases before migration.
-- [ ] Add a setup backend usable by both a CLI (`python -m orchestration.setup`) and the Tauri launcher so headless/source installs and the desktop wizard share one validation path.
-- [ ] Validate owner ID, database writability, keyring availability, model configuration, Telegram token (`getMe`), and the Google client JSON. Show actionable errors instead of stack traces.
-- [ ] Allow every integration to be skipped; the app must remain usable for local tasks and the workbench without Telegram, Google, or a cloud model.
-- [ ] Detect first run vs. upgrade; preserve an existing database, skills, artifacts, and grants.
+- [x] Define `~/.orion/config/settings.toml` for non-secret settings (owner, model IDs, Ollama URL, Telegram bot username, Google client path, UI preferences).
+- [x] Store application secrets in the OS keyring (Telegram bot token, OpenRouter key, optional Google client secret), with environment variables remaining the highest-precedence override for CI and advanced users.
+- [x] Keep `.env` compatibility, with environment variables remaining the highest-precedence override.
+- [ ] Migrate existing `.env` values into keyring/settings on first run and back up config/databases before migration.
+- [ ] Migrate legacy Telegram-ID-scoped tasks, actions, grants, and tokens to the configured local owner, or provide an export path.
+- [x] Add one shared setup validation backend used by the Tauri wizard and the loopback setup API, with skip/complete behavior for every integration.
+- [ ] Add a headless `python -m orchestration.setup` CLI that reuses the same validation backend.
+- [x] Validate owner ID, database writability, keyring availability, model configuration, Telegram token (`getMe`), and the Google client JSON. Show actionable errors instead of stack traces.
+- [x] Allow every integration to be skipped; the app must remain usable for local tasks and the workbench without Telegram, Google, or a cloud model.
+- [x] Detect first run vs. upgrade; preserve an existing database, skills, artifacts, and grants.
 
 #### B. Telegram lifecycle
 
-- [ ] Add a guided BotFather step: explain where to create the bot, accept the token, validate it, and display the bot username.
-- [ ] Capture the owner automatically: ask the tester to send `/start` to the bot, poll `getUpdates` for a bounded window, store the sender ID, and offer manual entry as a fallback. Stop polling before the bot starts.
-- [ ] Run the Telegram poller inside the supervised local service with start, stop, restart, and status in the launcher; bot failure must not take down the web UI.
-- [ ] Handle invalid or revoked tokens, polling conflicts (`getUpdates` 409), network loss, and graceful shutdown.
-- [ ] Add token rotation/reconnect and keep the bot visibly stopped when Telegram is unconfigured.
-- [ ] Enforce one owner per install with clear “not authorized” replies; document that other Telegram users cannot use this bot instance.
+- [x] Add a guided BotFather step: explain where to create the bot, accept the token, validate it, and display the bot username.
+- [x] Capture the owner automatically: ask the tester to send `/start` to the bot, poll `getUpdates` for a bounded window, store the sender ID, and offer manual entry as a fallback. Stop polling before the bot starts.
+- [x] Run the Telegram poller inside the supervised local service with start, stop, restart, and status in the launcher; bot failure must not take down the web UI.
+- [x] Handle invalid or revoked tokens, polling conflicts (`getUpdates` 409), network loss, and graceful shutdown.
+- [x] Add token rotation/reconnect and keep the bot visibly stopped when Telegram is unconfigured.
+- [x] Enforce one owner per install with clear “not authorized” replies; document that other Telegram users cannot use this bot instance.
 - [ ] Add a launcher action to open the bot chat and surface recent bot errors from the logs.
 
 #### C. Google preview access
 
-- [ ] Choose the preview OAuth strategy and document it: a shared Orin preview client with a managed test-user allowlist (recommended for 20–50 testers) or bring-your-own Cloud project/client JSON. Record the tradeoffs and the 100-test-user limit.
-- [ ] Provide in-app connect for Gmail, Drive, and Calendar reads, plus optional `gmail.send`, `calendar.events`, and `drive.file` writes with explicit per-capability consent.
-- [ ] Store refresh tokens in the keyring, record connection time, and show the connected account and a “reconnect by” warning for External Testing’s seven-day refresh-token expiry.
-- [ ] Add one-click reconnect per source and a Telegram notice when a credential is stale or revoked.
-- [ ] Keep write grants off by default; require an explicit grant and the existing exact-approval flow. Show scope and grant status in Connections.
-- [ ] Validate the client JSON and granted scopes; handle `invalid_client`, `access_denied`, expired refresh tokens, and missing APIs with actionable messages.
-- [ ] Document that Google may show an unverified-app warning during testing.
+- [x] Use one shared Orin OAuth preview client with a managed test-user allowlist; keep `ORIN_GOOGLE_CLIENT_FILE` as the source/self-hosted override and document the 100-test-user limit.
+- [x] Bundle the shared client into packaged sidecars from an untracked path at build time, and add a frozen-build fallback test; never commit the client JSON.
+- [x] Maintain the Google test-user provisioning/deprovisioning checklist, and rotate the client secret if it leaks.
+- [x] Provide in-app connect for Gmail, Drive, and Calendar reads, plus optional `gmail.send`, `calendar.events`, and `drive.file` writes with explicit per-capability consent.
+- [x] Store refresh tokens in the keyring and show the connected account.
+- [ ] Record connection time and show a seven-day reconnect warning for External Testing.
+- [x] Add one-click reconnect per source.
+- [ ] Add a Telegram notice when a credential is stale or revoked.
+- [x] Keep write grants off by default; require an explicit grant and the existing exact-approval flow. Show scope and grant status in Connections.
+- [x] Validate the client JSON and granted scopes; handle `invalid_client`, `access_denied`, expired refresh tokens, and missing APIs with actionable messages.
+- [x] Document that Google may show an unverified-app warning during testing.
 
 #### D. Model provider setup
 
-- [ ] Validate an OpenRouter key with a lightweight non-billed request; store it in the keyring and configure an optional fallback model.
-- [ ] Detect local Ollama (`/api/tags`), verify the selected model exists, and allow a custom base URL.
-- [ ] Set conservative preview defaults for context, output reserve, task calls, and task tokens; surface quota and rate-limit errors with retry guidance.
+- [x] Validate an OpenRouter key with a lightweight non-billed request; store it in the keyring and configure an optional fallback model.
+- [x] Detect local Ollama (`/api/tags`), verify the selected model exists, and allow a custom base URL.
+- [x] Set conservative preview defaults for context, output reserve, task calls, and task tokens; surface quota and rate-limit errors with retry guidance.
 - [ ] Offer “test with a tiny task” in the wizard without exposing private data.
-- [ ] No Orin-provided credits, model proxy, or billing in Stage 1; testers use their own quota or local inference.
+- [x] No Orin-provided credits, model proxy, or billing in Stage 1; testers use their own quota or local inference.
 
 #### E. Packaging and release engineering
 
-- [ ] Supervise one local service from the launcher: web/API, database, schedulers, and optional Telegram polling. Add a health/status endpoint and clean shutdown.
-- [ ] Build Linux `.deb` and AppImage, macOS `.dmg`, and Windows `.msi`/NSIS from CI; document Gatekeeper and SmartScreen steps for unsigned/ad-hoc builds.
+- [x] Supervise one local service from the launcher: web/API, database, schedulers, and optional Telegram polling. Add a health/status endpoint and clean shutdown.
+- [x] Build the Linux `.deb` from CI and smoke-test it.
+- [ ] Verify AppImage, macOS `.dmg`, and Windows `.msi`/NSIS bundles; document Gatekeeper and SmartScreen steps.
 - [ ] Drive all artifact versions from one source; add a changelog and SHA256 checksums per release.
-- [ ] Run installed smoke tests on clean VMs: first run, wizard, read task, approved write, restart, upgrade, uninstall.
-- [ ] Add a data-preserving manual update path; defer auto-update to Stage 2.
-- [ ] Show the app version, runtime version, and build channel in the launcher and workbench.
+- [x] Smoke-test first run, wizard, read task, approved write, and restart on Linux.
+- [ ] Test upgrade, uninstall, and clean-VM installs on each supported OS.
+- [x] Add a data-preserving manual update path; defer auto-update to Stage 2.
+- [x] Show the app and runtime version in the launcher and workbench (version `0.1.0`).
 - [ ] Add a preview label and a single support/download page or GitHub Releases page.
 
 #### F. Logging, diagnostics, backup, and support
 
-- [ ] Configure structured file logging in `~/.orion/logs` with rotation and secret redaction; capture sidecar stdout/stderr.
-- [ ] Add a diagnostics bundle (version, OS, config presence, database schema, recent redacted errors) via a launcher button and CLI; never include request bodies, tokens, or message content.
-- [ ] Add a health check that distinguishes configured, running, and provider-verified states for database, web, Telegram, Google, and model configuration.
-- [ ] Implement backup and restore for task/checkpoint/policy/action/schedule/sync/MCP databases, skills, artifacts, and non-secret settings; test restore to a clean profile.
-- [ ] Document uninstall and complete local data deletion.
-- [ ] Surface launcher and sidecar failures with a copyable diagnostic instead of silent exits.
+- [x] Configure structured file logging in `~/.orion/logs` with rotation and secret redaction; capture sidecar stdout/stderr.
+- [x] Add a diagnostics bundle via CLI with version, OS, schema, config presence, and redacted log lines.
+- [ ] Add a one-click diagnostics button to the launcher.
+- [x] Add a health check that distinguishes configured, running, and provider-verified states for database, web, Telegram, Google, and model configuration.
+- [x] Implement backup and restore for task/checkpoint/policy/action/schedule/sync/MCP databases, skills, artifacts, and non-secret settings; test restore to a clean profile.
+- [x] Document uninstall and complete local data deletion.
+- [x] Surface launcher and sidecar failures with a copyable diagnostic instead of silent exits.
 
 #### G. Safety, privacy, and data controls
 
-- [ ] Write a Stage 1 threat model: loopback-only API, no remote access, OS keyring, single owner, Google testing mode, and trusted local MCP executables.
-- [ ] Keep write capabilities, terminal execution, and MCP disabled by default; require explicit grants and approvals.
-- [ ] Extend secret-redaction and prompt-injection tests to packaged logs and diagnostics.
+- [x] Write a Stage 1 threat model: loopback-only API, no remote access, OS keyring, single owner, Google testing mode, and trusted local MCP executables.
+- [x] Keep write capabilities, terminal execution, and MCP disabled by default; require explicit grants and approvals.
+- [x] Extend secret-redaction and prompt-injection tests to packaged logs and diagnostics.
 - [ ] Provide per-owner data export and deletion beyond the existing memory export.
-- [ ] Add a plain-language privacy note describing what leaves the machine (Telegram, Google, model providers) and what stays local.
+- [x] Add a plain-language privacy note describing what leaves the machine (Telegram, Google, model providers) and what stays local.
 
 #### H. Documentation and legal
 
 - [ ] Choose and add a license before distributing binaries (for example Apache-2.0 for adoption or AGPL-3.0 for a copyleft preview); update `pyproject.toml` and the README.
-- [ ] Write a tester quickstart covering install, wizard, Telegram bot creation, Google test-user provisioning, model setup, first task, reconnect, update, backup, and uninstall.
-- [ ] Document known limitations: single owner, seven-day Google tokens, local-only availability, unsigned builds, no Discord/Slack, no hosted sync, no auto-update.
-- [ ] Write troubleshooting for keyring availability, port conflicts, Telegram polling conflicts, OAuth errors, and frozen-sidecar logs.
-- [ ] Publish a security-reporting contact and a short support/triage policy.
+- [x] Write a tester quickstart covering install, wizard, Telegram bot creation, Google test-user provisioning, model setup, first task, reconnect, update, backup, and uninstall.
+- [x] Document known limitations: single owner, seven-day Google tokens, local-only availability, unsigned builds, no Discord/Slack, no hosted sync, no auto-update.
+- [x] Write troubleshooting for keyring availability, port conflicts, Telegram polling conflicts, OAuth errors, and frozen-sidecar logs.
+- [x] Publish a security-reporting contact and a short support/triage policy (`SECURITY.md`).
 
 #### I. Validation
 
@@ -281,7 +291,7 @@ What blocks a credible first-user release:
 
 #### Stage 1 sequencing
 
-0. Decide the preview OAuth client strategy (shared vs. BYO), the project license, and whether preview builds are unsigned or ad-hoc-signed.
+0. OAuth strategy is decided: one shared preview client with a test-user allowlist and an `ORIN_GOOGLE_CLIENT_FILE` override. Still decide the project license and whether preview builds are unsigned or ad-hoc-signed.
 1. Settings/keyring, migration, and shared setup validation.
 2. Supervised service and launcher wizard.
 3. Telegram onboarding and lifecycle.

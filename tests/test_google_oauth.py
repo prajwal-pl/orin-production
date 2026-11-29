@@ -22,6 +22,38 @@ def test_authorization_url_is_scoped_and_uses_pkce():
     assert query["access_type"] == ["offline"]
 
 
+def test_frozen_build_falls_back_to_bundled_client(monkeypatch, tmp_path):
+    monkeypatch.delenv("ORIN_GOOGLE_CLIENT_FILE", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    bundled = tmp_path / "google_oauth_client.json"
+    bundled.write_text('{"installed":{"client_id":"client","client_secret":"secret"}}')
+    monkeypatch.setattr(google_oauth, "_frozen", lambda: True)
+    monkeypatch.setattr(google_oauth, "bundled_client_file", lambda: bundled)
+
+    assert google_oauth.client_file() == bundled
+    assert google_oauth.load_client() == {"client_id": "client", "client_secret": "secret"}
+
+
+def test_explicit_missing_client_does_not_fall_back(monkeypatch, tmp_path):
+    missing = tmp_path / "missing.json"
+    monkeypatch.setenv("ORIN_GOOGLE_CLIENT_FILE", str(missing))
+    monkeypatch.setattr(google_oauth, "_frozen", lambda: True)
+    monkeypatch.setattr(google_oauth, "bundled_client_file", lambda: tmp_path / "bundled.json")
+
+    assert google_oauth.client_file() == missing
+    with pytest.raises(ValueError, match="missing"):
+        google_oauth.load_client()
+
+
+def test_source_build_uses_user_config_path(monkeypatch, tmp_path):
+    monkeypatch.delenv("ORIN_GOOGLE_CLIENT_FILE", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(google_oauth, "_frozen", lambda: False)
+    monkeypatch.setattr(google_oauth, "bundled_client_file", lambda: tmp_path / "bundled.json")
+
+    assert google_oauth.client_file() == tmp_path / ".orion" / "config" / "google_oauth_client.json"
+
+
 @pytest.mark.asyncio
 async def test_token_exchange_validates_scope_and_refresh_is_owner_scoped(monkeypatch, tmp_path):
     client_path = tmp_path / "client.json"

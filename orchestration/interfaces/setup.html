@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orin · First-run setup</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f3ed;
+        --panel: #fffaf3;
+        --ink: #201b16;
+        --muted: #6c6258;
+        --line: #ddd2c4;
+        --accent: #a8512f;
+        --accent-ink: #fff9f2;
+        --ok: #216e4a;
+        --bad: #a23b32;
+        font-family: "IBM Plex Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141b1a;
+          --panel: #1d2925;
+          --ink: #edf3ed;
+          --muted: #a8b8aa;
+          --line: #394a40;
+          --accent: #e8a781;
+          --accent-ink: #261b16;
+          --ok: #91d9b0;
+          --bad: #f0a49a;
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); }
+      main { max-width: 760px; margin: 0 auto; padding: 36px 22px 64px; }
+      .brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 22px; letter-spacing: -0.05em; }
+      .mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 25px; }
+      h1 { font-size: 30px; letter-spacing: -0.04em; margin: 28px 0 6px; }
+      .lede { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
+      section { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 20px; margin: 14px 0; }
+      h2 { font-size: 16px; margin: 0 0 4px; }
+      .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; line-height: 1.45; }
+      label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+      input, select { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+      button { min-height: 36px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+      button.secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+      button:disabled { opacity: 0.45; cursor: wait; }
+      .status { font-size: 12px; color: var(--muted); }
+      .ok { color: var(--ok); }
+      .bad { color: var(--bad); }
+      .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
+      .badge.connected { color: var(--ok); border-color: var(--ok); }
+      .google-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
+      .google-item { border: 1px solid var(--line); border-radius: 9px; padding: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .google-item strong { font-size: 13px; }
+      .google-item button { min-height: 30px; padding: 0 9px; font-size: 12px; }
+      .grant { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); margin-top: 5px; }
+      .grant input { width: auto; min-height: auto; }
+      .banner { display: none; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 12px; }
+      .banner.show { display: block; }
+      .banner.error { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+      .banner.success { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+      .finish { text-align: center; }
+      .finish button { min-width: 180px; }
+      .hidden { display: none; }
+      code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand"><span class="mark">○</span><span>orin<span style="color: var(--accent)">.</span></span></div>
+      <h1>Set up Orin</h1>
+      <p class="lede">Connect a model, your Telegram bot, and Google. Nothing is shared with Orin's servers; this page talks only to the local runtime.</p>
+
+      <div id="banner" class="banner"></div>
+
+      <section>
+        <h2>1. Model</h2>
+        <p class="hint">Use your own OpenRouter key, or a local Ollama model. The key is stored in your operating system's credential store.</p>
+        <div class="row">
+          <div>
+            <label for="provider">Provider</label>
+            <select id="provider">
+              <option value="openrouter">OpenRouter</option>
+              <option value="ollama">Ollama (local)</option>
+            </select>
+          </div>
+          <div id="model-wrap">
+            <label for="model">Model</label>
+            <input id="model" placeholder="nvidia/nemotron-3.5-lightning:free" />
+          </div>
+        </div>
+        <div id="key-wrap">
+          <label for="api-key">OpenRouter API key</label>
+          <input id="api-key" type="password" autocomplete="off" placeholder="sk-or-…" />
+        </div>
+        <div id="ollama-wrap" class="hidden">
+          <label for="ollama-url">Ollama base URL</label>
+          <input id="ollama-url" value="http://127.0.0.1:11434" />
+        </div>
+        <label for="fallback">Fallback model (optional)</label>
+        <input id="fallback" placeholder="ollama:qwen2.5:0.5b" />
+        <div class="actions">
+          <button id="validate-model" class="secondary">Validate</button>
+          <button id="save-model">Save model</button>
+          <span id="model-status" class="status"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Telegram</h2>
+        <p class="hint">Create a bot with <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, paste its token, then message the bot so Orin can capture your numeric user ID.</p>
+        <label for="telegram-token">Bot token</label>
+        <input id="telegram-token" type="password" autocomplete="off" placeholder="123456:ABC…" />
+        <div class="actions">
+          <button id="save-telegram" class="secondary">Validate &amp; save</button>
+          <span id="telegram-status" class="status"></span>
+        </div>
+        <div id="owner-step" class="hidden">
+          <label for="telegram-owner">Your Telegram user ID</label>
+          <div class="row">
+            <input id="telegram-owner" readonly placeholder="Not captured yet" />
+            <button id="capture-owner">Capture from /start</button>
+          </div>
+          <p class="hint" style="margin-top:8px">Open your bot, send <code>/start</code>, then click Capture. This takes up to a minute.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. Google</h2>
+        <p class="hint">Connect the sources Orin may read. Write access is optional and always requires an exact approval before an action runs.</p>
+        <div class="google-grid" id="google-grid"></div>
+        <div id="google-note" class="hint" style="margin-top:12px"></div>
+      </section>
+
+      <section class="finish">
+        <h2>4. Finish</h2>
+        <p class="hint">You can skip any integration and add it later from the workbench or by rerunning setup.</p>
+        <button id="finish">Finish setup</button>
+        <p id="finish-status" class="status"></p>
+      </section>
+    </main>
+    <script>
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const setupToken = hash.get("token") || "";
+      if (setupToken) history.replaceState(null, "", location.pathname);
+      const banner = document.querySelector("#banner");
+      const $ = (id) => document.querySelector(id);
+      const googleSources = [
+        ["gmail", "Gmail inbox", false],
+        ["drive", "Drive files", false],
+        ["calendar", "Calendar events", false],
+        ["gmail_send", "Send email", true],
+        ["calendar_write", "Create events", true],
+        ["drive_write", "Create folders", true],
+      ];
+      let currentStatus = null;
+
+      function showBanner(kind, text) {
+        banner.className = "banner show " + kind;
+        banner.textContent = text;
+      }
+      function clearBanner() { banner.className = "banner"; banner.textContent = ""; }
+      function statusText(id, text, ok) {
+        const node = $(id);
+        node.textContent = text || "";
+        node.className = "status " + (ok === true ? "ok" : ok === false ? "bad" : "");
+      }
+      async function api(path, options = {}) {
+        const headers = Object.assign({ "X-Orin-Setup": setupToken }, options.headers || {});
+        if (options.body !== undefined) headers["Content-Type"] = "application/json";
+        const response = await fetch(path, {
+          method: options.method || "GET",
+          headers,
+          body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.detail || "Request failed (" + response.status + ")");
+        return body;
+      }
+      function renderStatus(status) {
+        currentStatus = status;
+        const model = status.model || {};
+        statusText("#model-status", model.configured ? "Configured: " + model.primary : "Not configured yet", model.configured);
+        if (model.primary) $("#model").value = model.primary.replace(/^openrouter:/, "").replace(/^ollama:/, "");
+        if (model.fallback) $("#fallback").value = model.fallback;
+        const telegram = status.telegram || {};
+        statusText("#telegram-status",
+          telegram.configured ? "Bot " + (telegram.username ? "@" + telegram.username : "configured") : "Not configured yet",
+          telegram.configured);
+        $("#owner-step").classList.toggle("hidden", !telegram.configured);
+        $("#telegram-owner").value = telegram.owner_id || "";
+        const google = status.google || {};
+        $("#google-note").textContent = google.client_available
+          ? "Shared Orin OAuth client is available on this build."
+          : "No Google OAuth client is available. Set ORIN_GOOGLE_CLIENT_FILE or rebuild with a client JSON.";
+        const grid = $("#google-grid");
+        grid.innerHTML = "";
+        googleSources.forEach(([source, label, write]) => {
+          const connected = write ? (google.write_connected || {})[source] : (google.connected || {})[source];
+          const granted = write ? (google.write_granted || {})[source] : false;
+          const item = document.createElement("div");
+          item.className = "google-item";
+          const name = document.createElement("div");
+          name.innerHTML = "<strong>" + label + "</strong>" +
+            '<span class="badge ' + (connected ? "connected" : "") + '">' + (connected ? "connected" : write ? "optional" : "not connected") + "</span>";
+          if (write) {
+            const grant = document.createElement("label");
+            grant.className = "grant";
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = Boolean(granted);
+            checkbox.disabled = !connected;
+            checkbox.addEventListener("change", async () => {
+              checkbox.disabled = true;
+              try {
+                await api("/setup/google/grant", {
+                  method: "POST",
+                  body: { source, enabled: checkbox.checked },
+                });
+                showBanner("success", checkbox.checked
+                  ? "Orin may prepare these actions; each still needs approval."
+                  : "Prepared actions disabled for this source.");
+                await refresh();
+              } catch (error) {
+                checkbox.checked = !checkbox.checked;
+                showBanner("error", error.message);
+              } finally {
+                checkbox.disabled = !connected;
+              }
+            });
+            grant.append(checkbox, document.createTextNode("Allow prepared actions"));
+            name.append(grant);
+          }
+          const button = document.createElement("button");
+          button.textContent = connected ? "Reconnect" : "Connect";
+          button.disabled = !google.client_available;
+          button.addEventListener("click", () => connectGoogle(source, button));
+          item.append(name, button);
+          grid.append(item);
+        });
+      }
+      async function refresh() {
+        const status = await api("/setup/status");
+        renderStatus(status);
+        return status;
+      }
+      async function connectGoogle(source, button) {
+        clearBanner();
+        button.disabled = true;
+        try {
+          const started = await api("/setup/google/connect", { method: "POST", body: { source } });
+          if (started.url) {
+            const link = document.createElement("a");
+            link.href = started.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = "Open Google consent";
+            $("#google-note").replaceChildren(
+              "If the browser did not open, ", link, ".");
+          }
+          showBanner("success", "Complete Google's consent screen in the browser window that just opened.");
+          for (let attempt = 0; attempt < 90; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+            const state = await api("/setup/google/status?state=" + encodeURIComponent(started.state));
+            if (state.status === "connected") {
+              showBanner("success", "Google connected: " + source + ".");
+              await refresh();
+              return;
+            }
+            if (state.status === "failed") throw new Error(state.error || "Google authorization failed");
+          }
+          throw new Error("Google authorization timed out");
+        } catch (error) {
+          showBanner("error", error.message);
+        } finally {
+          button.disabled = false;
+        }
+      }
+      $("#provider").addEventListener("change", (event) => {
+        const ollama = event.target.value === "ollama";
+        $("#key-wrap").classList.toggle("hidden", ollama);
+        $("#ollama-wrap").classList.toggle("hidden", !ollama);
+        $("#model").placeholder = ollama ? "qwen2.5:0.5b" : "nvidia/nemotron-3.5-lightning:free";
+      });
+      $("#validate-model").addEventListener("click", async () => {
+        clearBanner();
+        statusText("#model-status", "Validating…");
+        try {
+          const provider = $("#provider").value;
+          const result = await api("/setup/model/validate", {
+            method: "POST",
+            body: {
+              provider,
+              api_key: $("#api-key").value.trim(),
+              model: $("#model").value.trim(),
+              base_url: $("#ollama-url").value.trim(),
+            },
+          });
+          if (result.ok) statusText("#model-status", "Provider reachable.", true);
+          else statusText("#model-status", result.error || "Validation failed", false);
+        } catch (error) {
+          statusText("#model-status", error.message, false);
+        }
+      });
+      $("#save-model").addEventListener("click", async () => {
+        clearBanner();
+        try {
+          const provider = $("#provider").value;
+          const result = await api("/setup/model", {
+            method: "POST",
+            body: {
+              provider,
+              api_key: $("#api-key").value.trim(),
+              model: $("#model").value.trim(),
+              fallback_model: $("#fallback").value.trim(),
+              base_url: $("#ollama-url").value.trim(),
+            },
+          });
+          $("#api-key").value = "";
+          renderStatus(result.status);
+          showBanner("success", "Model saved. Restart Orin after setup to apply a changed model to every workflow.");
+        } catch (error) {
+          showBanner("error", error.message);
+        }
+      });
+      $("#save-telegram").addEventListener("click", async () => {
+        clearBanner();
+        statusText("#telegram-status", "Checking token…");
+        try {
+          const result = await api("/setup/telegram/token", {
+            method: "POST",
+            body: { token: $("#telegram-token").value.trim() },
+          });
+          $("#telegram-token").value = "";
+          renderStatus(result.status);
+          showBanner("success", "Telegram bot saved: @" + result.username + ". Now message it and capture your ID.");
+        } catch (error) {
+          statusText("#telegram-status", error.message, false);
+        }
+      });
+      $("#capture-owner").addEventListener("click", async () => {
+        clearBanner();
+        const button = $("#capture-owner");
+        button.disabled = true;
+        button.textContent = "Waiting for /start…";
+        try {
+          const result = await api("/setup/telegram/owner", {
+            method: "POST",
+            body: { timeout_seconds: 90 },
+          });
+          $("#telegram-owner").value = result.owner_id;
+          renderStatus(result.status);
+          showBanner("success", "Captured Telegram user " + result.owner_id + ".");
+        } catch (error) {
+          showBanner("error", error.message);
+        } finally {
+          button.disabled = false;
+          button.textContent = "Capture from /start";
+        }
+      });
+      $("#finish").addEventListener("click", async () => {
+        clearBanner();
+        $("#finish").disabled = true;
+        try {
+          const result = await api("/setup/complete", { method: "POST", body: {} });
+          await refresh();
+          if (result.telegram_error) {
+            showBanner("error", "Settings saved, but the Telegram bot did not start (" + result.telegram_error + "). Restart Orin.");
+          } else {
+            showBanner("success", "Setup complete. Close this window and open the workbench.");
+          }
+          $("#finish-status").textContent = "Setup saved.";
+        } catch (error) {
+          showBanner("error", error.message);
+        } finally {
+          $("#finish").disabled = false;
+        }
+      });
+      if (!setupToken) {
+        showBanner("error", "This setup page is missing its local setup token. Open it from the Orin launcher.");
+      } else {
+        refresh().catch((error) => showBanner("error", error.message));
+      }
+    </script>
+  </body>
+</html>

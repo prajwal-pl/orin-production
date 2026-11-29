@@ -17,6 +17,37 @@ from orchestration.db import connect as sqlite_connect, enable_wal
 
 UTC = timezone.utc
 
+# ICU/Chrome and older clients still emit legacy zone names that are missing
+# from minimal system tzdata installations. Store the canonical IANA name.
+LEGACY_TIMEZONES = {
+    "Asia/Calcutta": "Asia/Kolkata",
+    "Asia/Katmandu": "Asia/Kathmandu",
+    "Asia/Rangoon": "Asia/Yangon",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh",
+    "Europe/Kiev": "Europe/Kyiv",
+    "America/Godthab": "America/Nuuk",
+    "Pacific/Truk": "Pacific/Chuuk",
+    "Pacific/Ponape": "Pacific/Pohnpei",
+    "US/Eastern": "America/New_York",
+    "US/Central": "America/Chicago",
+    "US/Mountain": "America/Denver",
+    "US/Pacific": "America/Los_Angeles",
+}
+
+
+def normalize_timezone(name: str | None) -> str:
+    candidate = (name or "").strip()
+    if not candidate:
+        raise ValueError("Unknown IANA time zone")
+    return LEGACY_TIMEZONES.get(candidate, candidate)
+
+
+def _zone(name: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(normalize_timezone(name))
+    except (ZoneInfoNotFoundError, ValueError) as error:
+        raise ValueError("Unknown IANA time zone") from error
+
 
 def _aware(value: datetime) -> datetime:
     if value.tzinfo is None:
@@ -47,10 +78,7 @@ def next_daily_run(after: datetime, timezone_name: str, hour: int, minute: int) 
     after = _aware(after)
     if not 0 <= hour < 24 or not 0 <= minute < 60:
         raise ValueError("Daily time is outside 00:00–23:59")
-    try:
-        zone = ZoneInfo(timezone_name)
-    except ZoneInfoNotFoundError as error:
-        raise ValueError("Unknown IANA time zone") from error
+    zone = _zone(timezone_name)
     local_day = after.astimezone(zone).date()
     for days in range(0, 3):
         candidate = _local_wall(local_day + timedelta(days=days), hour, minute, zone)
@@ -109,10 +137,8 @@ class ScheduledJobStore:
     def create_once(self, owner: str, session_id: str, request: str, run_at: datetime,
                     *, timezone_name: str = "UTC", misfire_policy: str = "run_once",
                     grace_seconds: int = 300) -> dict:
-        try:
-            ZoneInfo(timezone_name)
-        except ZoneInfoNotFoundError as error:
-            raise ValueError("Unknown IANA time zone") from error
+        timezone_name = normalize_timezone(timezone_name)
+        _zone(timezone_name)
         return self._create(owner, session_id, request, _aware(run_at), timezone_name,
                             "once", None, None, misfire_policy, grace_seconds)
 
@@ -120,6 +146,7 @@ class ScheduledJobStore:
                      timezone_name: str, hour: int, minute: int,
                      *, after: datetime | None = None, misfire_policy: str = "run_once",
                      grace_seconds: int = 300) -> dict:
+        timezone_name = normalize_timezone(timezone_name)
         after = _aware(after or datetime.now(UTC))
         next_at = next_daily_run(after, timezone_name, hour, minute)
         return self._create(owner, session_id, request, next_at, timezone_name,

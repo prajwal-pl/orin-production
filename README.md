@@ -229,12 +229,23 @@ the GitHub account. It defaults to `local` when unset. The API token grants acce
 only to `ORIN_API_USER`, which defaults to `local`. The CLI owner is `local` by
 default and can be changed with `ORIN_CLI_USER`. The default database is
 `~/.orion/database/orin.db`; checkpoints are in a companion SQLite file.
-For Google, create a desktop OAuth client in a Google Cloud project with the
-Gmail, Drive, and Calendar APIs enabled. Configure an External testing consent
-screen, add your account as a test user, and add only the scopes listed in
-[INTEGRATIONS.md](INTEGRATIONS.md). Save the downloaded client JSON outside the
-repository at `~/.orion/config/google_oauth_client.json` with mode `0600`. Run
-each command and complete consent in your browser:
+Packaged preview builds embed the shared Orin OAuth client at build time, so
+testers do not need their own Google Cloud project. The maintainer must add each
+tester to the External Testing test-user list, and the client JSON is never
+committed to the repository. As with any installed OAuth client, the embedded
+secret is extractable; the test-user list and Google's consent screen are the
+access boundary, so keep that list narrow. Builds inject it from `ORIN_GOOGLE_CLIENT_FILE` or
+`~/.orion/config/google_oauth_client.json`; a runtime value of
+`ORIN_GOOGLE_CLIENT_FILE` still overrides the bundled client.
+
+For source or self-hosted installs, create a desktop OAuth client in a Google
+Cloud project with the Gmail, Drive, and Calendar APIs enabled. Configure an
+External testing consent screen, add your account as a test user, and add only
+the scopes listed in [INTEGRATIONS.md](INTEGRATIONS.md). Save the downloaded
+client JSON outside the repository at
+`~/.orion/config/google_oauth_client.json` with mode `0600`, or point
+`ORIN_GOOGLE_CLIENT_FILE` at it. Run each command and complete consent in your
+browser:
 
 ```bash
 uv run python -m orchestration.integrations.google_oauth gmail
@@ -305,6 +316,14 @@ the same static UI and Python runtime with Tauri, shows local service status,
 and keeps the browser URL available. Build instructions and platform prerequisites
 are in its README. The launcher can stop or restart its sidecar; it does not
 change the Telegram, CLI, or browser runtime contract.
+
+**Preview docs (0.1.0 technical preview):** [quickstart](docs/QUICKSTART.md) ·
+[troubleshooting](docs/TROUBLESHOOTING.md) · [privacy](docs/PRIVACY.md) ·
+[threat model](docs/THREAT_MODEL.md) ·
+[Google test users](docs/GOOGLE_TEST_USERS.md) · [security](SECURITY.md) ·
+[changelog](CHANGELOG.md). The Linux
+`.deb` is the verified package; macOS and Windows builds are preview and
+untested.
 
 The CLI supports `--session NAME` and `--resume TASK_ID`. Telegram is
 conversational first: try “what's waiting for me?”, “show my tasks”, “show

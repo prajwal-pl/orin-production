@@ -23,6 +23,11 @@ npm run build
 `npm run build` exports the existing Next.js UI, freezes the Python runtime
 with PyInstaller, and builds a native Tauri bundle for the current platform.
 For a Linux Debian package only, use `npm run sidecar && npx tauri build --bundles deb`.
+Preview builds bundle the shared Orin Google OAuth client from
+`ORIN_GOOGLE_CLIENT_FILE`, or `~/.orion/config/google_oauth_client.json` when
+that variable is unset. The client JSON is copied into the ignored build
+directory and is never committed; testers must still be added to the Google
+test-user list. A runtime `ORIN_GOOGLE_CLIENT_FILE` overrides the bundled client.
 The frozen runtime is a single architecture-specific sidecar in
 `desktop/src-tauri/binaries/`; it and `desktop/build/` are ignored by Git.
 Build separately on each target operating system and architecture. The Linux
@@ -54,3 +59,17 @@ Run `npm run check` in `desktop/` for Rust type checks. Build the native bundle
 and launch it with an isolated `ORIN_DATABASE_PATH` to smoke-test startup,
 loopback serving, pairing, and shutdown. Web tests and Python tests remain in
 their existing directories.
+
+## Preview status
+
+For the 0.1.0 technical preview, the Linux `.deb` is the verified package: CI
+builds it with `npm run sidecar` and `npx tauri build --bundles deb` and uploads
+the artifact. The macOS and Windows jobs use the same freeze/build steps with
+`npm run build`, but they are preview/untested and run with
+`continue-on-error` until installed smoke tests exist on clean machines.
+Unsigned builds may trigger OS warnings. Google access is optional at build
+time: without a client JSON the sidecar build warns and continues.
+
+See the [quickstart](../docs/QUICKSTART.md),
+[troubleshooting](../docs/TROUBLESHOOTING.md),
+[privacy notes](../docs/PRIVACY.md), and [changelog](../CHANGELOG.md).

@@ -13,6 +13,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from orchestration import __version__
 from orchestration.integrations.google_oauth import disconnect as disconnect_google, has_refresh_token, refreshed_access_token
 from orchestration.integrations.google_writes import WRITE_SOURCES
 from orchestration.integrations.sources import MissingCredential, SOURCES, authorize_source, connected_sources
@@ -25,6 +26,23 @@ from orchestration.interfaces.web_auth import COOKIE_NAME, SESSION_SECONDS, web_
 
 app = FastAPI(title="Orin", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+
+
+@app.get("/health")
+def health(request: Request):
+    supervisor = getattr(request.app.state, "telegram_supervisor", None)
+    telegram = (supervisor.status() if supervisor is not None else {
+        "configured": bool(os.getenv("TELEGRAM_BOT_TOKEN", "").strip()),
+        "running": False,
+        "username": "",
+        "error": None,
+    })
+    return {
+        "status": "ok",
+        "version": __version__,
+        "telegram": telegram,
+        "database": "configured" if database_path().exists() else "missing",
+    }
 
 
 class TaskRequest(BaseModel):
@@ -847,4 +865,7 @@ async def mcp_call(server_id: str, tool: str, body: MCPCallRequest,
         raise phase4_error(error) from None
 
 
+from orchestration.interfaces.setup import router as setup_router
+
+app.include_router(setup_router)
 attach_web_assets(app)
