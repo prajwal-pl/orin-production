@@ -67,7 +67,7 @@ async def test_token_exchange_rejects_missing_scope(monkeypatch):
         "refresh_token": "refresh", "scope": google_oauth.GOOGLE_SCOPES["calendar"]}))
     monkeypatch.setattr(google_oauth.httpx, "AsyncClient",
                         lambda **kwargs: original(transport=transport, **kwargs))
-    with pytest.raises(ValueError, match="requested read scope"):
+    with pytest.raises(ValueError, match="requested scope"):
         await google_oauth.exchange_code({"client_id": "client", "client_secret": "secret"},
                                          "code", "http://127.0.0.1/callback", "verifier", "gmail")
 

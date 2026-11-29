@@ -27,6 +27,8 @@ from orchestration.core.skills import SkillRegistry
 from orchestration.core.skills import BRIEFING_NAME
 from orchestration.integrations.sources import (authorize_source, connected_sources, fetch_source,
                                         fetch_gmail_request, plan_gmail_request, SOURCES, summarize_evidence)
+from orchestration.integrations.google_oauth import has_refresh_token
+from orchestration.integrations.google_writes import WRITE_SOURCES
 from orchestration.autonomy.policy import PolicyStore
 from orchestration.autonomy.actions import ActionStore
 from orchestration.autonomy.scheduler import ScheduledJobStore
@@ -83,6 +85,20 @@ def capability_help(owner: str, policy=None) -> str:
     if tools:
         lines.append("I can also use these local read tools with an exact path or URL:")
         lines.extend(f"- {tool.example}" for tool in tools)
+    write_examples = {
+        "calendar.events.create": "create event “Team sync” tomorrow at 10:00 for 30 minutes",
+        "gmail.send": "send email to you@example.com subject “Hello” body “From Orin”",
+        "drive.folder.create": "create a drive folder called “Orin test”",
+    }
+    writes = []
+    if policy is not None:
+        for capability, example in write_examples.items():
+            if (policy.has_grant(owner, capability, "write") and
+                    has_refresh_token(owner, WRITE_SOURCES[capability])):
+                writes.append(example)
+    if writes:
+        lines.append("With your approval, I can prepare:")
+        lines.extend(f"- {example}" for example in writes)
     lines.append(
         "If you're not sure, describe the free-form request and I'll try to map it "
         "to one of these."

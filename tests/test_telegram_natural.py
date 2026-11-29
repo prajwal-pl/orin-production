@@ -123,3 +123,115 @@ async def test_actions_require_a_prior_list(local_db):
     assert "show approvals" in reply
     reply = await ui.handle_natural("123", "run 1", service)
     assert "show actions" in reply or "show mcp" in reply.lower()
+
+
+def _grant_writes(service, owner="123"):
+    for capability in ("gmail.send", "calendar.events.create", "drive.folder.create"):
+        service.policy.grant(owner, capability, "write")
+
+
+@pytest.mark.asyncio
+async def test_write_intents_prepare_exact_approvals(local_db, monkeypatch):
+    service = Runtime(local_db)
+    _grant_writes(service)
+    monkeypatch.setattr(ui, "has_refresh_token", lambda owner, source: True)
+
+    reply = await ui.handle_natural(
+        "123",
+        'create event "Team sync" from 2026-12-01T10:00:00+05:30 '
+        "to 2026-12-01T10:30:00+05:30",
+        service, "message-1")
+    assert "Prepared" in reply and "show approvals" in reply
+    action = service.actions.list("123")[0]
+    assert action["capability"] == "calendar.events.create"
+    assert action["parameters"] == {
+        "summary": "Team sync", "start": "2026-12-01T10:00:00+05:30",
+        "end": "2026-12-01T10:30:00+05:30"}
+    assert service.policy.get_approval("123", action["approval_id"])["status"] == "pending"
+
+    reply = await ui.handle_natural(
+        "123", 'send email to test@example.com subject "Hello" body "From Orin"',
+        service, "message-2")
+    assert "Prepared" in reply
+    mail = [item for item in service.actions.list("123")
+            if item["capability"] == "gmail.send"][0]
+    assert mail["parameters"] == {
+        "to": "test@example.com", "subject": "Hello", "body": "From Orin"}
+
+    reply = await ui.handle_natural(
+        "123", 'create a drive folder called "Orin test"', service, "message-3")
+    assert "Prepared" in reply
+    folder = [item for item in service.actions.list("123")
+              if item["capability"] == "drive.folder.create"][0]
+    assert folder["parameters"] == {"name": "Orin test"}
+
+
+@pytest.mark.asyncio
+async def test_calendar_write_relative_time(local_db, monkeypatch):
+    service = Runtime(local_db)
+    service.policy.grant("123", "calendar.events.create", "write")
+    monkeypatch.setattr(ui, "has_refresh_token", lambda owner, source: True)
+
+    reply = await ui.handle_natural(
+        "123", "create event Team sync tomorrow at 10:00 for 30 minutes",
+        service, "message-time")
+    assert "Prepared" in reply
+    action = service.actions.list("123")[0]
+    start = datetime.fromisoformat(action["parameters"]["start"])
+    end = datetime.fromisoformat(action["parameters"]["end"])
+    assert action["parameters"]["summary"] == "Team sync"
+    assert end - start == timedelta(minutes=30)
+    assert start.hour == 10 and start.minute == 0
+    assert start.date() == (datetime.now().astimezone() + timedelta(days=1)).date()
+
+
+@pytest.mark.asyncio
+async def test_write_intent_requires_grant_and_connection(local_db, monkeypatch):
+    service = Runtime(local_db)
+    monkeypatch.setattr(ui, "has_refresh_token", lambda owner, source: True)
+
+    reply = await ui.handle_natural(
+        "123", 'create event "Blocked" from 2026-12-01T10:00:00+05:30 '
+        "to 2026-12-01T10:30:00+05:30", service, "message-4")
+    assert "isn't granted" in reply
+    assert service.actions.list("123") == []
+
+    _grant_writes(service)
+    monkeypatch.setattr(ui, "has_refresh_token", lambda owner, source: False)
+    reply = await ui.handle_natural(
+        "123", 'create a drive folder called "Blocked"', service, "message-5")
+    assert "isn't connected" in reply
+    assert service.actions.list("123") == []
+
+
+@pytest.mark.asyncio
+async def test_write_flow_prepare_approve_run(local_db, monkeypatch):
+    service = Runtime(local_db)
+    service.policy.grant("123", "calendar.events.create", "write")
+    monkeypatch.setattr(ui, "has_refresh_token", lambda owner, source: True)
+
+    assert "Prepared" in await ui.handle_natural(
+        "123", 'create event "Review" from 2026-12-02T09:00:00+05:30 '
+        "to 2026-12-02T09:30:00+05:30", service, "message-6")
+    listing = await ui.handle_natural("123", "show approvals", service)
+    assert "Create “Review”" in listing
+    assert "Approved" in await ui.handle_natural("123", "approve 1", service)
+    assert "Review" in await ui.handle_natural("123", "show actions", service)
+
+    action = service.actions.list("123")[0]
+    monkeypatch.setattr(ActionStore, "execute", AsyncMock(return_value={
+        **action, "status": "completed"}))
+    reply = await ui.handle_natural("123", "run 1", service)
+    assert "Done" in reply and "completed" in reply
+
+
+def test_help_advertises_granted_writes(local_db, monkeypatch):
+    from orchestration import runtime as runtime_module
+
+    service = Runtime(local_db)
+    _grant_writes(service)
+    monkeypatch.setattr(runtime_module, "has_refresh_token", lambda owner, source: True)
+    help_text = runtime_module.capability_help("123", service.policy)
+    assert "create event" in help_text
+    assert "send email" in help_text
+    assert "drive folder" in help_text

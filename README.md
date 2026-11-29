@@ -12,9 +12,10 @@ Telegram, instead of yet another chat window.
 
 > **Status: Phase 5B desktop shell and management views implemented; channel adapters remain conditional.**
 > Telegram, CLI, a local API, and a browser UI share a SQLite-backed runtime. GitHub and
-> Google read adapters have been checked against live accounts. Optional service
-> adapters and Google write scopes still need live account verification. See
-> [Current status](#current-status).
+> Google read adapters have been checked against live accounts. Google write
+> scopes (Gmail send, Calendar event create, Drive folder create) were
+> live-verified on 2026-11-29. Optional Notion, Todoist, Slack, and Microsoft
+> adapters still need live verification. See [Current status](#current-status).
 
 ---
 
@@ -157,7 +158,8 @@ create, and Drive folder create actions require an owner grant, a matching
 single-use approval, and an idempotency key. Unknown provider outcomes stop
 automatic retries; Calendar and Drive can be reconciled with read requests.
 Gmail send with an unknown outcome requires manual inspection of Sent mail.
-These write paths have provider-shaped tests; no real Google write was sent.
+These write paths have provider-shaped tests and were live-verified on
+2026-11-29 for the Gmail, Calendar, and Drive scopes.
 
 Phase 5A adds a local browser control center built from a static Next.js export.
 The existing FastAPI process serves both the UI and API at `127.0.0.1`; the
@@ -247,18 +249,25 @@ URL automatically. `--disconnect` removes a local source credential;
 `--disconnect --revoke-google` also revokes the Google grant and clears all Orin
 Google source credentials for that account, because Google revocation applies to
 the whole project. A direct read request without its connection pauses.
-If you choose to enable a write capability, first add its scope to the consent
-screen and connect it separately using the OAuth command with source
-`gmail_send`, `calendar_write`, or `drive_write`. For example:
+If you choose to enable a write capability, first add its scope under
+Google Auth Platform → Data Access → Add or remove scopes, then connect it
+separately using the OAuth command with source `gmail_send`, `calendar_write`,
+or `drive_write`. For example:
 
 ```bash
 uv run python -m orchestration.integrations.google_oauth calendar_write
 ```
 
 The respective scopes are
-`gmail.send`, `calendar.events`, and `drive.file`. Review the exact action and
-approval through the local API before running it. The existing read OAuth
-connections do not authorize writes.
+`gmail.send`, `calendar.events`, and `drive.file`. Add them to the OAuth consent
+screen first; the existing read OAuth connections do not authorize writes.
+Review the exact action and approval before running it. From Telegram, writes
+are prepared conversationally and never execute directly:
+“create event ‘Team sync’ tomorrow at 10:00 for 30 minutes”,
+“send email to you@example.com subject ‘Hello’ body ‘From Orin’”, or
+“create a drive folder called ‘Orin test’”. Then say “show approvals”,
+“approve 1”, “show actions”, and “run 1”. The local API remains available for
+prepared actions and exact review.
 Short-lived `ORIN_GMAIL_ACCESS_TOKEN`, `ORIN_DRIVE_ACCESS_TOKEN`, and
 `ORIN_CALENDAR_ACCESS_TOKEN` remain available as explicit environment overrides.
 In Google's External **Testing** status, these refresh tokens expire after seven
@@ -300,7 +309,12 @@ change the Telegram, CLI, or browser runtime contract.
 The CLI supports `--session NAME` and `--resume TASK_ID`. Telegram is
 conversational first: try “what's waiting for me?”, “show my tasks”, “show
 approvals”, “run 1”, “cancel 1”, or “what can you do?”. Lists use numbered
-choices, so you do not need to copy a task or approval ID. Exact details and
+choices, so you do not need to copy a task or approval ID. Write requests are
+prepared for approval from the same chat — for example
+“create event ‘Team sync’ tomorrow at 10:00 for 30 minutes”,
+“send email to you@example.com subject ‘Hello’ body ‘From Orin’”, or
+“create a drive folder called ‘Orin test’”. Approve with “show approvals” and
+“approve 1”, then run with “show actions” and “run 1”. Exact details and
 local times are shown before an approval or action. The commands still exist for
 precise control: `/start`, `/help`, `/status`, `/resume`, `/cancel`,
 `/approvals`, `/approve`, `/deny`, `/schedules`, `/unschedule`, `/mcp`,
@@ -414,6 +428,17 @@ events, and a daily briefing all completed and received bot replies. The
 briefing's execution history recorded completed Gmail, Drive, Calendar, and
 GitHub reads. The local bot process was stopped after this smoke check; start it
 with `uv run main.py` to receive new Telegram messages.
+
+On 2026-11-29, the same Telegram owner authorized `gmail.send`,
+`calendar.events`, and `drive.file` after those scopes were added to the
+OAuth consent screen. A Telegram write request prepared a Calendar event, then
+“show approvals” → “approve 1” → “show actions” → “run 1” created it. A
+self-addressed test email and a test Drive folder were created through the same
+action service and verified with read requests. All test objects were labeled
+“Orin E2E test — safe to delete”. Planner-driven free-form writes remain
+unsupported; writes use the deterministic Telegram phrases, the local API, or
+prepared actions.
+
 The Phase 4 fictional Aurora launch test exercises meeting prep, cited search,
 approved local content, a scheduled briefing, bounded delegation, and an
 ambiguous Calendar write across the API and runtime. Provider-shaped tests
@@ -528,7 +553,7 @@ See [Phase 5 tasks](TODO.md#phase-5--build-the-control-center).
 | **1. Foundation** ✅ | Local API, shared runtime, provider contract, capability registry, SQLite, sessions, event streaming |
 | **2. Context engineering** ✅ | Token budgeting, bounded context, retrieval, model health, fallback routing, evaluation |
 | **3. Adaptive learning** ✅ | Owner-scoped memory, GitHub priority skill proposals/versioning, evaluator, rollback |
-| **4. Autonomy** ✅ core | Sync/search, scoped tools, MCP, bounded delegation, scheduler, approvals, narrow writes; live optional-account checks pending |
+| **4. Autonomy** ✅ core | Sync/search, scoped tools, MCP, bounded delegation, scheduler, approvals, narrow writes; Google writes live-verified 2026-11-29, optional-account checks pending |
 | **5. Interfaces** ✅ 5B core | Local Next.js control center, Tauri Debian package, and management views; Discord/Slack account linking pending |
 | **6. Hardening** | Benchmarks, recovery/security tests, migrations, backup, installer |
 | **7. Distributed** | Hub, Node, capability routing, selective encrypted sync |

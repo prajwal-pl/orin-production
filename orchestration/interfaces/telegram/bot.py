@@ -55,8 +55,10 @@ async def telegram_bot_message(update: Update, context: ContextTypes.DEFAULT_TYP
 
     owner = str(update.effective_user.id)
     service = Runtime()
+    message_id = getattr(update.message, "message_id", None)
+    key = f"telegram:{owner}:{message_id}" if message_id is not None else None
     try:
-        natural = await ui.handle_natural(owner, update.message.text, service)
+        natural = await ui.handle_natural(owner, update.message.text, service, key)
     except Exception:
         logger.exception("Telegram control intent failed")
         await safe_reply(update.message, "I hit a problem handling that. Please try once more.")
@@ -67,8 +69,6 @@ async def telegram_bot_message(update: Update, context: ContextTypes.DEFAULT_TYP
 
     try:
         session_id = f"telegram:{owner}"
-        message_id = getattr(update.message, "message_id", None)
-        key = f"telegram:{owner}:{message_id}" if message_id is not None else None
         task = await service.submit(owner, session_id, update.message.text, key)
         result = await service.run(owner, task["id"])
         reply = ui.task_reply(result)

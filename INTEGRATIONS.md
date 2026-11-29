@@ -34,7 +34,7 @@ from another source; the skill controls the order of each round.
 | Implemented core | Follow-up review | Flag likely follow-ups from metadata for owner review; no external task or message is created. |
 | Next | Connection and permission dashboard | Show which account, scope, owner grant, token expiry, and last successful sync apply to each capability. Make disconnected sources visible in task results. |
 | Implemented core | Scheduled briefings | Run local one-time or daily tasks with timezone, missed-run behavior, and deduplication. Watchlists and notifications remain future work. |
-| Implemented core | Approval queue and narrow actions | Prepare Gmail send, Calendar event, or Drive folder actions with exact parameters and an idempotency key; execute after owner approval. Live write scopes are not connected yet. |
+| Implemented core | Approval queue and narrow actions | Prepare Gmail send, Calendar event, or Drive folder actions with exact parameters and an idempotency key; execute after owner approval. The write scopes were live-connected and verified on 2026-11-29; Telegram can prepare requests from deterministic phrases. |
 | Later | Experience evaluation | Track whether retrieval, priorities, and skills improved recurring tasks using user corrections and task outcomes; allow rollback. |
 
 This order keeps the project focused on cross-service outcomes rather than a
@@ -92,8 +92,8 @@ credentials after a successful revoke.
 4. Narrow Google writes use capability grants, exact approvals, idempotency,
    and an audit trail. Ambiguous responses do not trigger another send/create;
    Calendar and Drive have read-only reconciliation, while Gmail requires
-   manual Sent-mail review. Google write scopes and provider behavior still
-   need live verification. MCP tool text is tagged lower trust. A trusted stdio
+   manual Sent-mail review. Gmail send, Calendar event create, and Drive folder
+   create were live-verified on 2026-11-29. MCP tool text is tagged lower trust. A trusted stdio
    MCP executable itself has host-user privileges, so only explicitly trusted
    local programs should be registered.
    [MCP skills security](https://skills.extensions.modelcontextprotocol.io/specification/beta/skills)

@@ -1,8 +1,10 @@
 # Orin development checklist
 
-Orin has completed Phases 0 through 3, implemented the Phase 4 controlled-autonomy core, and delivered the Phase 5B desktop core and management views. Telegram, CLI, and a local API share a SQLite-backed runtime. GitHub notifications, Gmail headers, Drive metadata, and Calendar events have live-tested read-only adapters. Phase 4 adds incremental metadata sync, cited search, policy and approvals, bounded tools, schedules, delegation, and narrow Google writes with credential-free end-to-end tests. Optional provider adapters and Google write scopes have not been verified with live accounts. GitHub and Gmail requests outside the implemented read workflows are not executed; a capability planner can select a connected read workflow, ask one clarification question, or refuse. Checked items describe implemented behavior; unchecked items identify work that still needs evidence or implementation.
+Orin has completed Phases 0 through 3, implemented the Phase 4 controlled-autonomy core, and delivered the Phase 5B desktop core and management views. Telegram, CLI, and a local API share a SQLite-backed runtime. GitHub notifications, Gmail headers, Drive metadata, and Calendar events have live-tested read-only adapters. Phase 4 adds incremental metadata sync, cited search, policy and approvals, bounded tools, schedules, delegation, and narrow Google writes with credential-free end-to-end tests. Optional provider adapters have not been verified with live accounts; Google read and narrow write scopes were live-verified, with writes checked on 2026-11-29. GitHub and Gmail requests outside the implemented read workflows are not executed; a capability planner can select a connected read workflow, ask one clarification question, or refuse. Checked items describe implemented behavior; unchecked items identify work that still needs evidence or implementation.
 
 The phase numbering follows the [README roadmap](README.md#roadmap) and [project architecture](AGENTS.md#7-target-architecture-north-star). Keep one Python runtime across channels and deployment profiles. The first portfolio milestone is a read-only GitHub workflow with durable execution and measurable model routing, delivered across Phases 1 and 2.
+
+The active release milestone is **Stage 1 — Technical preview**, planned under [Release stages](#release-stages). Phase checklists describe capability; the release stages describe how that capability reaches users. Stage 1 deliberately keeps the single-owner, self-hosted model and defers hosted accounts, billing, and multi-tenancy.
 
 ## Phase 0 — Stabilize the prototype
 
@@ -73,8 +75,9 @@ The phase numbering follows the [README roadmap](README.md#roadmap) and [project
 - [x] Add stdio MCP server registration and trust controls. Treat web pages, files, integration responses, and MCP outputs as untrusted data. Trusted MCP executables still have host-user privileges.
 - [x] Extend metadata-only read workflows for meeting preparation and follow-up queues; add fixture-tested Notion, Todoist, Slack, and Microsoft Graph read adapters according to `INTEGRATIONS.md`.
 - [ ] Verify Notion, Todoist, Slack, and Microsoft Graph scopes and behavior with live owner accounts before describing them as live-supported integrations.
-- [x] Add narrow Gmail send, Calendar event create, and Drive folder create actions after exact approval and idempotency. Ambiguous outcomes stop retries; Calendar/Drive can be reconciled by reads, Gmail requires manual review. Provider-shaped tests pass; write scopes are not live-connected.
-- [ ] Verify Google write scopes and one explicitly approved live action for each write capability, when the owner chooses to connect those scopes.
+- [x] Add narrow Gmail send, Calendar event create, and Drive folder create actions after exact approval and idempotency. Ambiguous outcomes stop retries; Calendar/Drive can be reconciled by reads, Gmail requires manual review. Provider-shaped tests pass and all three write scopes were live-connected.
+- [x] Verify Google write scopes and one explicitly approved live action for each write capability. Done 2026-11-29: Gmail send, Calendar event create, and Drive folder create each completed and were verified with read requests.
+- [x] Let Telegram prepare Gmail send, Calendar create, and Drive folder actions from deterministic phrases, preserving owner grants, exact approval, and the separate run step. Tested live with the authorized Telegram owner.
 - [x] Add durable scheduled jobs with time-zone handling, cancellation, missed-run behavior, and duplicate-run prevention.
 - [x] Add selective delegation within the shared runtime. Bound delegated read capabilities and inference budgets, and track child task progress and cancellation.
 - [x] Test approval bypass attempts, workspace escape attempts, untrusted tool content, and retries after an ambiguous external write.
@@ -85,7 +88,7 @@ The phase numbering follows the [README roadmap](README.md#roadmap) and [project
 - [x] Add planner proposals for trusted, granted MCP tools with no required arguments, mandatory explicit confirmation via Telegram/control center/API, and Telegram action review/execution/reconciliation commands.
 - [ ] Add schema-aware arguments for MCP tools that require arguments, preserving the same explicit confirmation boundary.
 
-**Core done when** scheduled and delegated workflows obey permissions and budgets, and execution history records each action and approval. This is covered by credential-free tests and a fictional Aurora launch API scenario. Live optional-account and Google-write verification remain open above.
+**Core done when** scheduled and delegated workflows obey permissions and budgets, and execution history records each action and approval. This is covered by credential-free tests and a fictional Aurora launch API scenario. Live optional-account verification remains open above.
 
 ## Phase 5 — Build the control center
 
@@ -116,6 +119,8 @@ The phase numbering follows the [README roadmap](README.md#roadmap) and [project
 
 ## Phase 6 — Harden and package releases
 
+Stage 1 pulls forward the CI, backup/restore, installer, and license items below; see [Release stages](#release-stages).
+
 - [ ] Add CI for linting, type checks, unit and integration tests, and packaged smoke tests using locked dependencies and credential-free fixtures.
 - [ ] Test interrupted migrations, concurrent submissions, duplicate messages, provider outages, and recovery after a crash.
 - [ ] Maintain reproducible benchmarks for task success, latency, token consumption, and recovery. Document the test environment and flag regressions.
@@ -128,6 +133,8 @@ The phase numbering follows the [README roadmap](README.md#roadmap) and [project
 
 ## Phase 7 — Deliver distributed Hub and Node execution
 
+Stage 2 depends on this phase plus hosted accounts, a shared bot, and Google verification in [Release stages](#release-stages).
+
 - [ ] Define Hub and Node deployment profiles for the shared runtime. Deploy the first self-hosted Hub for channel ingress, scheduling, coordination, and task persistence.
 - [ ] Implement Node enrollment, identity, credential rotation, and revocation. Have Nodes initiate authenticated outbound HTTPS or WebSocket connections.
 - [ ] Advertise per-device capabilities, scopes, and availability. Route operations only to eligible Nodes.
@@ -136,3 +143,170 @@ The phase numbering follows the [README roadmap](README.md#roadmap) and [project
 - [ ] Expose Node and queued-task status through the gateway and control center. Test multiple Nodes, reconnects, Hub restarts, and an unavailable required capability.
 
 **Done when** a task submitted remotely waits while its required Node is offline, resumes when an authorized eligible Node reconnects, and produces an inspectable execution history.
+
+---
+
+## Release stages
+
+The phases above track capability. These stages track how Orin reaches users. **Stage 1 is the active release plan**; Stages 2 and 3 remain outlines until Stage 1 exits.
+
+### Stage 1 readiness audit — 2026-11-29
+
+What already supports a preview:
+
+- One runtime is shared by Telegram, CLI, API, web, and the desktop sidecar; tasks, checkpoints, approvals, actions, memory, skills, and schedules use the same stores.
+- Google reads and narrow writes are live-verified; approvals, idempotency, ambiguity handling, and audit records exist.
+- The Tauri launcher starts a frozen sidecar, opens the paired workbench, restarts it, and stops it on parent loss.
+- Configuration discovery works outside the repository, Google tokens use the OS keyring, and pairing is loopback-only with CSRF protection.
+- 190 credential-free tests pass, evaluation suites are reproducible, and isolated-database package smoke tests have been run.
+
+What blocks a credible first-user release:
+
+| Area | Current state | Stage 1 gap |
+|---|---|---|
+| Onboarding | Developer setup: edit `.env`, build the UI, run shell commands | First-run wizard; no shell required |
+| Telegram | Bot token from env; static `TELEGRAM_ALLOWED_USER_IDS`; separate `main.py` poller | Launcher-managed bot, token validation, owner capture, start/stop/status |
+| Google | Desktop OAuth in External Testing; CLI-only connect; 7-day refresh tokens; BYO Cloud project/client JSON | Preview client + test-user provisioning; in-app connect/reconnect and expiry warning |
+| Models | `ORIN_MODEL` / `ORIN_FALLBACK_MODEL` from env; no validation UI | Validated BYO OpenRouter key or Ollama detection; keyring storage |
+| Desktop | Tauri launcher; frozen sidecar; Linux `.deb` only; no signing, updater, or wizard; starts only the control center | One supervised service (web + optional bot); macOS/Windows packages; versioning; install smoke tests |
+| Web | Static export served on loopback; pairing code printed to a terminal; in-memory browser sessions | Launcher surfaces URL/code; restart semantics documented; no remote web in Stage 1 |
+| Secrets | Google refresh tokens in keyring; Telegram/model tokens in `.env` or process env | Keyring for app secrets; non-secret settings file; env overrides preserved |
+| Logging | No file logging configuration; sidecar output is not user-visible | Rotated, redacted logs and a diagnostics bundle |
+| Backup | Memory export only; no database/skills/artifacts backup or restore | Versioned backup/restore tested on a clean profile |
+| Release engineering | No CI, license, changelog, checksums, or release checklist | CI matrix, license, versioned artifacts, checksums |
+| Tenancy | Single owner, static allowlist, in-memory pairing | Intentionally unchanged; document it clearly |
+| Availability | Runs only while the local process is alive | Document the always-on requirement; no hosted fallback in Stage 1 |
+
+**Invariants to preserve during Stage 1**
+
+- One Python runtime for every channel and profile; do not fork the agent for desktop, web, or Telegram.
+- Stay single-owner and loopback-only; do not expose the API beyond `127.0.0.1` without a deliberate Stage 2 design.
+- Keep approvals, idempotency, grants, and Google write scopes explicit; never make a write one-click.
+- Keep environment variables as the highest-precedence override so tests, CI, and advanced self-hosting remain deterministic.
+- Preserve existing databases, checkpoints, skills, artifacts, and grants across upgrades.
+- Do not add default telemetry, remote execution, or a hosted dependency that breaks local-first operation.
+- Treat Telegram, web pages, files, integration responses, and MCP output as untrusted data.
+
+### Stage 1 — Technical preview (self-hosted desktop)
+
+**Audience:** 20–50 technical testers, one owner per installation.
+
+**Promise:** install Orin, connect Telegram, Google, and a model through a guided UI, run a read task, and complete an approved write without editing source or using a terminal after installation.
+
+**Platforms:** Linux package first; macOS and Windows packages by the end of the stage. Unsigned or ad-hoc-signed builds are acceptable with documented OS warnings.
+
+**Explicitly not in Stage 1:** hosted accounts, a shared `@OrinBot`, multi-tenancy, billing or model credits, Google production verification, Discord/Slack, auto-update, remote web access, mobile apps, and Hub/Node execution. Telegram remains reachable only while the local service is running; tell testers to use an always-on machine if they expect continuous availability.
+
+#### A. Setup, settings, and secrets
+
+- [ ] Define `~/.orion/config/settings.toml` for non-secret settings (owner, model IDs, Ollama URL, Telegram bot username, Google client path, UI preferences).
+- [ ] Store application secrets in the OS keyring (Telegram bot token, OpenRouter key, optional Google client secret), with environment variables remaining the highest-precedence override for CI and advanced users.
+- [ ] Keep `.env` compatibility and migrate existing values into keyring/settings on first run without losing data; back up config and databases before migration.
+- [ ] Add a setup backend usable by both a CLI (`python -m orchestration.setup`) and the Tauri launcher so headless/source installs and the desktop wizard share one validation path.
+- [ ] Validate owner ID, database writability, keyring availability, model configuration, Telegram token (`getMe`), and the Google client JSON. Show actionable errors instead of stack traces.
+- [ ] Allow every integration to be skipped; the app must remain usable for local tasks and the workbench without Telegram, Google, or a cloud model.
+- [ ] Detect first run vs. upgrade; preserve an existing database, skills, artifacts, and grants.
+
+#### B. Telegram lifecycle
+
+- [ ] Add a guided BotFather step: explain where to create the bot, accept the token, validate it, and display the bot username.
+- [ ] Capture the owner automatically: ask the tester to send `/start` to the bot, poll `getUpdates` for a bounded window, store the sender ID, and offer manual entry as a fallback. Stop polling before the bot starts.
+- [ ] Run the Telegram poller inside the supervised local service with start, stop, restart, and status in the launcher; bot failure must not take down the web UI.
+- [ ] Handle invalid or revoked tokens, polling conflicts (`getUpdates` 409), network loss, and graceful shutdown.
+- [ ] Add token rotation/reconnect and keep the bot visibly stopped when Telegram is unconfigured.
+- [ ] Enforce one owner per install with clear “not authorized” replies; document that other Telegram users cannot use this bot instance.
+- [ ] Add a launcher action to open the bot chat and surface recent bot errors from the logs.
+
+#### C. Google preview access
+
+- [ ] Choose the preview OAuth strategy and document it: a shared Orin preview client with a managed test-user allowlist (recommended for 20–50 testers) or bring-your-own Cloud project/client JSON. Record the tradeoffs and the 100-test-user limit.
+- [ ] Provide in-app connect for Gmail, Drive, and Calendar reads, plus optional `gmail.send`, `calendar.events`, and `drive.file` writes with explicit per-capability consent.
+- [ ] Store refresh tokens in the keyring, record connection time, and show the connected account and a “reconnect by” warning for External Testing’s seven-day refresh-token expiry.
+- [ ] Add one-click reconnect per source and a Telegram notice when a credential is stale or revoked.
+- [ ] Keep write grants off by default; require an explicit grant and the existing exact-approval flow. Show scope and grant status in Connections.
+- [ ] Validate the client JSON and granted scopes; handle `invalid_client`, `access_denied`, expired refresh tokens, and missing APIs with actionable messages.
+- [ ] Document that Google may show an unverified-app warning during testing.
+
+#### D. Model provider setup
+
+- [ ] Validate an OpenRouter key with a lightweight non-billed request; store it in the keyring and configure an optional fallback model.
+- [ ] Detect local Ollama (`/api/tags`), verify the selected model exists, and allow a custom base URL.
+- [ ] Set conservative preview defaults for context, output reserve, task calls, and task tokens; surface quota and rate-limit errors with retry guidance.
+- [ ] Offer “test with a tiny task” in the wizard without exposing private data.
+- [ ] No Orin-provided credits, model proxy, or billing in Stage 1; testers use their own quota or local inference.
+
+#### E. Packaging and release engineering
+
+- [ ] Supervise one local service from the launcher: web/API, database, schedulers, and optional Telegram polling. Add a health/status endpoint and clean shutdown.
+- [ ] Build Linux `.deb` and AppImage, macOS `.dmg`, and Windows `.msi`/NSIS from CI; document Gatekeeper and SmartScreen steps for unsigned/ad-hoc builds.
+- [ ] Drive all artifact versions from one source; add a changelog and SHA256 checksums per release.
+- [ ] Run installed smoke tests on clean VMs: first run, wizard, read task, approved write, restart, upgrade, uninstall.
+- [ ] Add a data-preserving manual update path; defer auto-update to Stage 2.
+- [ ] Show the app version, runtime version, and build channel in the launcher and workbench.
+- [ ] Add a preview label and a single support/download page or GitHub Releases page.
+
+#### F. Logging, diagnostics, backup, and support
+
+- [ ] Configure structured file logging in `~/.orion/logs` with rotation and secret redaction; capture sidecar stdout/stderr.
+- [ ] Add a diagnostics bundle (version, OS, config presence, database schema, recent redacted errors) via a launcher button and CLI; never include request bodies, tokens, or message content.
+- [ ] Add a health check that distinguishes configured, running, and provider-verified states for database, web, Telegram, Google, and model configuration.
+- [ ] Implement backup and restore for task/checkpoint/policy/action/schedule/sync/MCP databases, skills, artifacts, and non-secret settings; test restore to a clean profile.
+- [ ] Document uninstall and complete local data deletion.
+- [ ] Surface launcher and sidecar failures with a copyable diagnostic instead of silent exits.
+
+#### G. Safety, privacy, and data controls
+
+- [ ] Write a Stage 1 threat model: loopback-only API, no remote access, OS keyring, single owner, Google testing mode, and trusted local MCP executables.
+- [ ] Keep write capabilities, terminal execution, and MCP disabled by default; require explicit grants and approvals.
+- [ ] Extend secret-redaction and prompt-injection tests to packaged logs and diagnostics.
+- [ ] Provide per-owner data export and deletion beyond the existing memory export.
+- [ ] Add a plain-language privacy note describing what leaves the machine (Telegram, Google, model providers) and what stays local.
+
+#### H. Documentation and legal
+
+- [ ] Choose and add a license before distributing binaries (for example Apache-2.0 for adoption or AGPL-3.0 for a copyleft preview); update `pyproject.toml` and the README.
+- [ ] Write a tester quickstart covering install, wizard, Telegram bot creation, Google test-user provisioning, model setup, first task, reconnect, update, backup, and uninstall.
+- [ ] Document known limitations: single owner, seven-day Google tokens, local-only availability, unsigned builds, no Discord/Slack, no hosted sync, no auto-update.
+- [ ] Write troubleshooting for keyring availability, port conflicts, Telegram polling conflicts, OAuth errors, and frozen-sidecar logs.
+- [ ] Publish a security-reporting contact and a short support/triage policy.
+
+#### I. Validation
+
+- [ ] Recruit 20–50 testers and maintain the Google test-user list.
+- [ ] Run five moderated onboarding sessions and record install success, time to first task, OAuth completion, and the top friction points.
+- [ ] Fix the five highest-impact friction points before expanding the cohort.
+- [ ] Use opt-in feedback and diagnostics rather than default telemetry.
+- [ ] Set exit thresholds: at least 80% install success, median time to first successful task under 15 minutes, at least 95% crash-free launches, and no unresolved critical security or data-loss issues.
+- [ ] Run a weekly patch cadence and keep a public changelog during the preview.
+
+#### Stage 1 sequencing
+
+0. Decide the preview OAuth client strategy (shared vs. BYO), the project license, and whether preview builds are unsigned or ad-hoc-signed.
+1. Settings/keyring, migration, and shared setup validation.
+2. Supervised service and launcher wizard.
+3. Telegram onboarding and lifecycle.
+4. Google preview client, in-app connect, and reconnect.
+5. Packaging, CI, versioning, and installed smoke tests.
+6. Logging, diagnostics, backup, and documentation.
+7. Tester cohort and usability passes.
+
+**Stage 1 done when** a new tester on a clean supported OS can install Orin, connect Telegram, Google (read and optional write), and a model, run a read task, complete an approved write, restart the app, and update it without editing source or using a terminal; upgrades preserve data; logs, diagnostics, backup, uninstall, and data deletion are documented and tested; and the preview meets its install, time-to-first-task, crash-free, and security thresholds with 20–50 testers.
+
+### Stage 2 — Managed beta (outline)
+
+- [ ] Add hosted accounts, sessions, and per-user isolation.
+- [ ] Run one shared Orin Telegram bot with `/start <code>` account linking, quotas, and abuse controls.
+- [ ] Add a hosted web dashboard over TLS; keep the desktop and local web profiles available.
+- [ ] Add an encrypted token vault for provider credentials and revocation.
+- [ ] Publish and verify the Google OAuth app, including any restricted-scope assessment.
+- [ ] Add Hub/Node enrollment, outbound WebSocket, queued work, and capability routing.
+- [ ] Add model credits or a managed inference proxy with usage limits and billing.
+
+### Stage 3 — Public release (outline)
+
+- [ ] Self-serve signup, billing, plan limits, and support.
+- [ ] Signed and notarized installers with auto-update on macOS, Windows, and Linux.
+- [ ] Discord and Slack channel adapters with workspace authorization.
+- [ ] Full observability, status page, incident response, backups, and disaster recovery.
+- [ ] Compliance, privacy policy, terms, data-processing agreements, and security review.
+- [ ] Optional self-hosted Hub for privacy-sensitive users.

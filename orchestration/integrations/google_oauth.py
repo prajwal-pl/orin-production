@@ -1,4 +1,4 @@
-"""Desktop Google OAuth for Orin's owner-scoped, read-only capabilities."""
+"""Desktop Google OAuth for Orin's owner-scoped read and write capabilities."""
 
 import argparse
 import asyncio
@@ -93,7 +93,7 @@ async def exchange_code(client: dict[str, str], code: str, redirect_uri: str,
     response.raise_for_status()
     payload = response.json()
     if GOOGLE_SCOPES[source] not in payload.get("scope", "").split():
-        raise ValueError("Google did not grant the requested read scope")
+        raise ValueError("Google did not grant the requested scope")
     token = payload.get("refresh_token")
     if not token:
         raise ValueError("Google did not issue a refresh token")
@@ -190,7 +190,7 @@ async def connect(source: str, owner: str, open_browser: bool = False) -> None:
 
 def main() -> None:
     load_environment()
-    parser = argparse.ArgumentParser(description="Connect a Google read capability to Orin")
+    parser = argparse.ArgumentParser(description="Connect a Google capability to Orin")
     parser.add_argument("source", choices=GOOGLE_SCOPES)
     parser.add_argument("--owner", default=os.getenv("ORIN_CLI_USER", "local"))
     parser.add_argument("--open-browser", action="store_true")

@@ -109,10 +109,13 @@ meeting preparation and follow-up queues, owner-scoped policy and single-use
 approvals, scoped local tools, stdio MCP trust, durable schedules, and bounded
 child tasks. Narrow Gmail send, Calendar event create, and Drive folder create
 actions stop on ambiguous provider responses and have provider-shaped tests.
-The optional Notion, Todoist, Slack, and Microsoft Graph read adapters and
-Google write scopes have not been live verified. Planner-driven tool use beyond
-the implemented read workflows, skill synthesis, neural embeddings, and Hub/Node
-execution remain future work. The GitHub
+The optional Notion, Todoist, Slack, and Microsoft Graph read adapters have not
+been live verified. Google write scopes (`gmail.send`, `calendar.events`,
+`drive.file`) were live-verified on 2026-11-29 for both the local owner and the
+configured Telegram owner. Telegram can prepare these writes from deterministic
+phrases; exact approval and execution remain separate steps. Planner-driven
+free-form tool use beyond the implemented read workflows, skill synthesis,
+neural embeddings, and Hub/Node execution remain future work. The GitHub
 notifications endpoint rejects fine-grained tokens, so its read workflow uses
 a classic token with the `notifications` scope and makes GET requests only.
 
@@ -411,7 +414,7 @@ write scopes independently.
 | **1. Foundation** | FastAPI, durable LangGraph runtime, provider abstraction, capability registry, SQLite, sessions, streaming | Implemented; live GitHub and Telegram smoke checks passed on 2026-11-25 |
 | **2. Context engineering** | Token budgeting, compression, retrieval, persistent task state, checkpoint recovery, fallback routing | Implemented; live cloud/local model and GitHub/Telegram checks passed |
 | **3. Adaptive learning** | Owner-scoped memory, GitHub and cross-source briefing skills, evaluator, rollback | Implemented and credential-free end-to-end tested |
-| **4. Autonomy** | Sync/search, scoped tools, MCP, bounded delegation, scheduler, approvals, narrow writes | Core implemented and credential-free tested; optional account and live write verification pending |
+| **4. Autonomy** | Sync/search, scoped tools, MCP, bounded delegation, scheduler, approvals, narrow writes | Core implemented and credential-free tested; Google writes live-verified 2026-11-29; optional account verification pending |
 | **5. Interfaces** | Local Next.js static control center, Tauri shell, and deeper management views | 5B core implemented; Discord/Slack channel linking pending verification |
 | **6. Hardening** | Benchmarks, recovery tests, security tests, migrations, backup/restore, installer | Not started |
 | **7. Distributed** | Hub, Node, capability routing, selective sync | Not started |
@@ -436,10 +439,11 @@ Do not start with 15 integrations, six agents, and three frontends.
   operation. The required classic token has broader permissions than this code
   uses because GitHub's endpoint rejects fine-grained tokens.
 - Gmail inbox headers, Drive metadata, and Calendar event reads passed live
-  account checks on 2026-11-25. Optional source reads and narrow Google writes
-  have only credential-free provider tests. GitHub/Gmail requests outside the
-  implemented workflows are not executed; the capability planner can clarify or
-  refuse, and never claims an action ran.
+  account checks on 2026-11-25. Narrow Google writes passed live account checks
+  on 2026-11-29 for Gmail send, Calendar event create, and Drive folder create.
+  Optional source reads still have only credential-free provider tests.
+  GitHub/Gmail requests outside the implemented workflows are not executed; the
+  capability planner can clarify or refuse, and never claims an action ran.
 - Google uses desktop OAuth with PKCE, independent scopes and OS credential
   storage. The External Testing refresh tokens expire after seven days. The
   capability API reports local configuration, not current provider acceptance.
@@ -539,8 +543,8 @@ Do not start with 15 integrations, six agents, and three frontends.
 Verify packaged desktop start, stop, restart, and notification behavior on each
 target OS. Then complete conditional Discord/Slack channel linking only with
 verified account ownership and channel authorization. Phase 6 hardening follows.
-Optional read adapters and Google write scopes still need live verification;
-do not describe fixture-only integrations as live supported.
+Optional read adapters still need live verification; do not describe
+fixture-only integrations as live supported.
 
 ---
 

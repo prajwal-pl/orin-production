@@ -7,10 +7,13 @@ same owner-scoped Runtime, policy, action, schedule, MCP, and task records.
 import json
 import re
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from orchestration.autonomy.policy import PolicyDenied
+from orchestration.integrations.google_oauth import has_refresh_token
+from orchestration.integrations.google_writes import WRITE_SOURCES
 from orchestration.runtime import Runtime, capability_help
 
 
@@ -93,6 +96,27 @@ _DETAILS = re.compile(
     r"^(?:show )?details(?: (?:the )?(first|last|it|that|this|\d+))?$",
     re.IGNORECASE,
 )
+_CALENDAR_WRITE = re.compile(
+    r"^(?:please\s+)?(?:create|add|schedule|book)\s+(?:an?\s+)?(?:calendar\s+)?"
+    r"(?:event|meeting)\b(?P<rest>.*)$",
+    re.IGNORECASE | re.DOTALL,
+)
+_GMAIL_WRITE = re.compile(
+    r"^(?:please\s+)?send\s+(?:an?\s+)?email\s+to\s+"
+    r"(?P<to>[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+)\b(?P<rest>.*)$",
+    re.IGNORECASE | re.DOTALL,
+)
+_DRIVE_WRITE = re.compile(
+    r"^(?:please\s+)?create\s+(?:a\s+)?(?:new\s+)?"
+    r"(?:drive\s+folder|folder\s+in\s+(?:my\s+)?drive)\b(?P<rest>.*)$",
+    re.IGNORECASE | re.DOTALL,
+)
+_QUOTED = re.compile(r"[\"“](?P<value>.+?)[\"”]", re.DOTALL)
+_WRITE_HELP = {
+    "calendar": ("create event “Team sync” tomorrow at 10:00 for 30 minutes",),
+    "gmail": ("send email to you@example.com subject “Hello” body “From Orin”",),
+    "drive": ("create a drive folder called “Orin test”",),
+}
 
 
 def reset_state() -> None:
@@ -214,6 +238,171 @@ def _capability_phrase(capability: str, parameters: dict) -> str:
     if capability == "terminal":
         return "Run a terminal command"
     return capability.replace(".", " ").replace("_", " ").strip().capitalize()
+
+
+_WRITE_LABELS = {
+    "gmail.send": "Gmail",
+    "calendar.events.create": "Calendar",
+    "drive.folder.create": "Drive",
+}
+
+
+def _unquote(value: str) -> str:
+    value = value.strip()
+    match = re.fullmatch(r"[\"“](.*?)[\"”]", value, re.DOTALL)
+    return match.group(1).strip() if match else value.strip(" ,.")
+
+
+def _calendar_title(rest: str) -> str | None:
+    labeled = re.search(
+        r"(?:called|titled|named)\s+[\"“]?(?P<title>.+?)[\"”]?"
+        r"(?=\s+(?:on|at|from|for|today|tomorrow)\b|$)",
+        rest, re.IGNORECASE | re.DOTALL)
+    if labeled:
+        title = _unquote(labeled.group("title"))
+        return title or None
+    quoted = _QUOTED.search(rest)
+    if quoted:
+        title = quoted.group("value").strip()
+        return title or None
+    leading = re.split(r"\b(?:on|at|from|for|today|tomorrow)\b", rest,
+                       maxsplit=1, flags=re.IGNORECASE)[0]
+    title = _unquote(leading)
+    return title or None
+
+
+def _calendar_times(rest: str) -> tuple[datetime, datetime] | None:
+    local = datetime.now().astimezone().tzinfo
+    explicit = re.search(r"\bfrom\s+(?P<start>\S+)\s+to\s+(?P<end>\S+)",
+                         rest, re.IGNORECASE)
+    if explicit:
+        try:
+            start = datetime.fromisoformat(explicit.group("start"))
+            end = datetime.fromisoformat(explicit.group("end"))
+        except ValueError:
+            return None
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=local)
+        if end.tzinfo is None:
+            end = end.replace(tzinfo=local)
+        return (start, end) if end > start else None
+
+    day_match = re.search(r"\b(?P<relative>today|tomorrow)\b|"
+                          r"\bon\s+(?P<date>\d{4}-\d{2}-\d{2})\b", rest, re.IGNORECASE)
+    time_match = re.search(r"\bat\s+(?P<hour>\d{1,2})(?::(?P<minute>\d{2}))?"
+                           r"\s*(?P<meridiem>am|pm)?\b", rest, re.IGNORECASE)
+    if not time_match:
+        return None
+    hour = int(time_match.group("hour"))
+    minute = int(time_match.group("minute") or 0)
+    meridiem = (time_match.group("meridiem") or "").lower()
+    if meridiem == "pm" and hour < 12:
+        hour += 12
+    elif meridiem == "am" and hour == 12:
+        hour = 0
+    if not 0 <= hour <= 23 or not 0 <= minute <= 59:
+        return None
+
+    if day_match and day_match.group("date"):
+        try:
+            day = date.fromisoformat(day_match.group("date"))
+        except ValueError:
+            return None
+    else:
+        day = date.today()
+        if day_match and day_match.group("relative").lower() == "tomorrow":
+            day += timedelta(days=1)
+    duration = re.search(r"\bfor\s+(?P<count>\d{1,3})\s*"
+                         r"(?P<unit>minutes?|mins?|hours?|hrs?)\b", rest, re.IGNORECASE)
+    minutes = 30
+    if duration:
+        count = int(duration.group("count"))
+        minutes = count * 60 if duration.group("unit").lower().startswith(("hour", "hr")) else count
+    if minutes <= 0 or minutes > 24 * 60:
+        return None
+    start = datetime(day.year, day.month, day.day, hour, minute, tzinfo=local)
+    return start, start + timedelta(minutes=minutes)
+
+
+def _gmail_fields(rest: str) -> tuple[str, str] | None:
+    subject = re.search(r"\bsubject\s+(?P<subject>.+?)(?=\s+body\b|$)",
+                        rest, re.IGNORECASE | re.DOTALL)
+    body = re.search(r"\bbody\s+(?P<body>.+)$", rest, re.IGNORECASE | re.DOTALL)
+    if not subject or not body:
+        return None
+    subject_text = _unquote(subject.group("subject"))
+    body_text = _unquote(body.group("body"))
+    return (subject_text, body_text) if subject_text and body_text else None
+
+
+def _drive_folder_name(rest: str) -> str | None:
+    named = re.search(r"(?:called|named)\s+(?P<name>.+)$", rest,
+                      re.IGNORECASE | re.DOTALL)
+    name = _unquote(named.group("name") if named else rest)
+    return name or None
+
+
+def _write_example(kind: str) -> str:
+    return (f"I can prepare that as an action. Try:\n"
+            f"“{_WRITE_HELP[kind][0]}”\n"
+            "You'll approve the exact details before anything runs.")
+
+
+async def _prepare_write(owner: str, capability: str, parameters: dict,
+                         service: Runtime, idempotency_key: str | None) -> str:
+    label = _WRITE_LABELS[capability]
+    if not has_refresh_token(owner, WRITE_SOURCES[capability]):
+        return (f"{label} write access isn't connected for this account yet. "
+                "Connect it on the computer that runs Orin, then try again.")
+    try:
+        action = service.actions.prepare(
+            owner, capability, parameters,
+            idempotency_key or f"telegram-write:{uuid4()}")
+    except PolicyDenied:
+        return (f"I can prepare that, but {label} write access isn't granted for "
+                "this account. Grant it in Connections or the local API, then try again.")
+    except ValueError as error:
+        return f"I couldn't prepare that: {error}."
+    approval = service.policy.get_approval(owner, action["approval_id"])
+    expires = f" and expires {_relative(approval['expires_at'])}" if approval else ""
+    return (f"Prepared: {_action_phrase(action)}.\n\n"
+            f"Approval needed{expires}. Say “show approvals” to review the exact "
+            "details, then “approve 1” and “run 1”.")
+
+
+async def _handle_write(owner: str, text: str, service: Runtime,
+                        idempotency_key: str | None) -> str | None:
+    calendar = _CALENDAR_WRITE.match(text)
+    if calendar:
+        rest = calendar.group("rest")
+        title = _calendar_title(rest)
+        times = _calendar_times(rest)
+        if not title or not times:
+            return _write_example("calendar")
+        start, end = times
+        return await _prepare_write(owner, "calendar.events.create", {
+            "summary": title, "start": start.isoformat(), "end": end.isoformat(),
+        }, service, idempotency_key)
+
+    gmail = _GMAIL_WRITE.match(text)
+    if gmail:
+        fields = _gmail_fields(gmail.group("rest"))
+        if not fields:
+            return _write_example("gmail")
+        subject, body = fields
+        return await _prepare_write(owner, "gmail.send", {
+            "to": gmail.group("to"), "subject": subject, "body": body,
+        }, service, idempotency_key)
+
+    drive = _DRIVE_WRITE.match(text)
+    if drive:
+        name = _drive_folder_name(drive.group("rest"))
+        if not name:
+            return _write_example("drive")
+        return await _prepare_write(owner, "drive.folder.create", {
+            "name": name,
+        }, service, idempotency_key)
+    return None
 
 
 def _approval_phrase(approval: dict) -> str:
@@ -496,8 +685,13 @@ def _unavailable(kind: str) -> str:
     }[kind]
 
 
-async def handle_natural(owner: str, text: str, service: Runtime) -> str | None:
-    """Return a reply for a control-style message, or None to run a normal task."""
+async def handle_natural(owner: str, text: str, service: Runtime,
+                         idempotency_key: str | None = None) -> str | None:
+    """Return a reply for a control-style message, or None to run a normal task.
+
+    Write requests prepare a durable action and approval; they never execute
+    directly. The Telegram message ID is reused as the action idempotency key.
+    """
     raw = text.strip()
     lower = " ".join(raw.lower().split())
     bare = lower.rstrip("?!. ")
@@ -692,4 +886,5 @@ async def handle_natural(owner: str, text: str, service: Runtime) -> str | None:
             return _schedule_phrase(job)
         task = service.store.get_task(item_id, owner)
         return task_reply(task)
-    return None
+
+    return await _handle_write(owner, raw, service, idempotency_key)
