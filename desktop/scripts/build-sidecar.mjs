@@ -12,7 +12,8 @@ const triple = execFileSync("rustc", ["--print", "host-tuple"], {
 const extension = process.platform === "win32" ? ".exe" : "";
 const output = resolve(desktop, "src-tauri", "binaries");
 
-execFileSync("npm", ["run", "build"], {
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+execFileSync(npm, ["run", "build"], {
   cwd: resolve(root, "web"),
   stdio: "inherit",
 });
