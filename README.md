@@ -610,8 +610,9 @@ experience.
 ## Public preview site
 
 [`site/`](site/) is a self-contained static landing site for the public preview.
-It is separate from the local Next.js workbench and has no build step, server
-runtime, analytics, or external asset requests. It includes:
+The current deployment is <https://orin-web-zeta.vercel.app/>. It is separate
+from the local Next.js workbench and has no build step, server runtime,
+analytics, or external asset requests. It includes:
 
 - a homepage with OS-aware Linux, macOS, and Windows download routing;
 - privacy, terms, security, support, and data-deletion pages;

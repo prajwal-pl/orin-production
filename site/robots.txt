@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /reviewers.html
 
-Sitemap: https://orin.example/sitemap.xml
+Sitemap: https://orin-web-zeta.vercel.app/sitemap.xml

@@ -1,13 +1,13 @@
-/* Deployment configuration. Replace orin.example and the release asset names
-   with the live domain and published GitHub Release assets before launch. */
+/* Deployment configuration. Update this file when the live domain, contact
+   address, or GitHub Release asset names change. */
 window.ORIN_SITE_CONFIG = Object.freeze({
-  siteUrl: "https://orin.example",
+  siteUrl: "https://orin-web-zeta.vercel.app",
   repoUrl: "https://github.com/prajwal-pl/orin-production",
   releasesUrl: "https://github.com/prajwal-pl/orin-production/releases",
   version: "0.1.0",
-  contactEmail: "hello@orin.example",
-  privacyEmail: "privacy@orin.example",
-  securityEmail: "security@orin.example",
+  contactEmail: "prajwalpl096@gmail.com",
+  privacyEmail: "prajwalpl096@gmail.com",
+  securityEmail: "prajwalpl096@gmail.com",
   downloads: Object.freeze({
     linux: Object.freeze({
       name: "Linux",

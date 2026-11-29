@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://orin.example/</loc>
+    <loc>https://orin-web-zeta.vercel.app/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://orin.example/docs.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/docs.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://orin.example/google-data.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/google-data.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://orin.example/privacy.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/privacy.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://orin.example/terms.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/terms.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://orin.example/security.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/security.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://orin.example/data-deletion.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/data-deletion.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://orin.example/support.html</loc>
+    <loc>https://orin-web-zeta.vercel.app/support.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

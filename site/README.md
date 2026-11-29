@@ -38,26 +38,22 @@ The site works on any static host:
 
 Do not put this behind a login, a bot challenge, or a country block. Google OAuth reviewers must be able to open the homepage, privacy policy, terms, Google data page, data deletion page, and reviewer guide without authentication.
 
-## Before launch: replace the placeholders
+## Current deployment
 
-The site uses `orin.example` as a deliberate placeholder. Replace it with the production domain and contact addresses:
+- Live site: `https://orin-web-zeta.vercel.app/`
+- Vercel project: `orin-web`, connected to `prajwal-pl/orin-production`, root directory `site`
+- Contact address in the site config and policies: `prajwalpl096@gmail.com`
 
-```bash
-grep -R "orin.example" site
-```
+The Vercel URL is the current preview URL. It is **not necessarily a domain you can verify for Google OAuth**. Google’s authorized-domain flow expects a domain you control, and `vercel.app` is a shared public suffix. For public OAuth verification, add a custom domain to the Vercel project and use that domain consistently:
 
-At minimum update:
-
-- `assets/config.js`: `siteUrl`, `contactEmail`, `privacyEmail`, `securityEmail`
-- Canonical and Open Graph URLs in each HTML page
+- `assets/config.js` → `siteUrl`
+- Canonical and Open Graph URLs in every HTML page
 - `sitemap.xml`, `robots.txt`, and `.well-known/security.txt`
-- Contact links in policy and support pages (the fallback text is visible without JavaScript)
+- The OAuth consent screen’s homepage, privacy, terms, and authorized domain
 
-Then check:
+If the Vercel URL is accepted by Google, keep it. Otherwise, do not submit the `vercel.app` URL as the authorized domain; move the site to a domain you own and verify it in Search Console.
 
-```bash
-grep -R "https://orin.example\|@orin.example" site
-```
+Use a monitored mailbox for the public support/privacy/security address. The current site points all three to the same Google account; change that if you want separate aliases or a dedicated support mailbox.
 
 ## Download assets
 
@@ -86,11 +82,11 @@ This site includes the public surfaces Google reviewers usually request. The rem
    - App name: `Orin`
    - User support email: the production support address
    - App logo: `site/assets/logo-120.png` (120 × 120 PNG; a 512 × 512 version is also included)
-   - Application home page: `https://YOUR_DOMAIN/`
-   - Privacy policy: `https://YOUR_DOMAIN/privacy.html`
-   - Terms of service: `https://YOUR_DOMAIN/terms.html`
+   - Application home page: `https://orin-web-zeta.vercel.app/`
+   - Privacy policy: `https://orin-web-zeta.vercel.app/privacy.html`
+   - Terms of service: `https://orin-web-zeta.vercel.app/terms.html`
    - Developer contact: a monitored address
-   - Authorized domains: the production domain without a path
+   - Authorized domains: the production domain without a path (use a custom domain if Google will not accept the Vercel hostname)
 
 3. **Scopes**
    - Request only the scopes the app actually uses.
