@@ -55,6 +55,33 @@ If the Vercel URL is accepted by Google, keep it. Otherwise, do not submit the `
 
 Use a monitored mailbox for the public support/privacy/security address. The current site points all three to the same Google account; change that if you want separate aliases or a dedicated support mailbox.
 
+## Google Auth Platform state — 29 November 2026
+
+- App name: `Orin`
+- Support and developer contact: `prajwalpl096@gmail.com`
+- App logo: uploaded from `assets/logo-120.png`
+- Home page: `https://orin-web-zeta.vercel.app/`
+- Privacy: `https://orin-web-zeta.vercel.app/privacy.html`
+- Terms: `https://orin-web-zeta.vercel.app/terms.html`
+- Authorized domain: `orin-web-zeta.vercel.app`
+- Publishing status: **Production** (moved from Testing)
+- Search Console: URL-prefix property `https://orin-web-zeta.vercel.app/` verified with the HTML meta tag on 29 November 2026
+- Branding verification: **needs a retry after Google’s domain-registration propagation window**. The first attempt reported that the home-page URL was not registered to the owner; Google asks for up to 24 hours after Search Console verification before retrying.
+- Data-access verification: blocked until branding is verified.
+- Scope classification from Google: `drive.file` non-sensitive; Calendar read/write and `gmail.send` sensitive; `drive.metadata.readonly` and `gmail.metadata` restricted. Restricted scopes may require a security assessment.
+
+The meta tag is in `index.html`; keep it in place so Search Console ownership remains verified.
+
+## After the 24-hour propagation window
+
+1. Open **Google Auth Platform → Branding → View issues**.
+2. Select **I have fixed the issues** and retry branding verification.
+3. Once branding is verified, open **Verification Center → Prepare for verification**.
+4. Complete the data-access verification for the requested scopes.
+5. Provide the public/unlisted demo video and reviewer instructions.
+6. Monitor the verification emails sent to the developer contact.
+7. Do not remove the Search Console meta tag while verification is pending.
+
 ## Download assets
 
 `assets/config.js` points at GitHub Releases. The expected asset names for `0.1.0` are:
@@ -125,7 +152,7 @@ This site includes the public surfaces Google reviewers usually request. The rem
 - Read and write scopes are separate.
 - Writes require a prepared action, a single-use approval, and an explicit run.
 - The project does not sell Google user data, use it for ads, or use it to train generalized AI/ML models.
-- The test-mode OAuth client and Linux-verified / macOS-Windows-preview status should stay explicit until they change.
+- The OAuth app is published but verification is pending; the Linux-verified / macOS-Windows-preview status should stay explicit until it changes.
 
 ## Security headers
 

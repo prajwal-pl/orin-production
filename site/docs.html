@@ -112,7 +112,7 @@ ORIN_FALLBACK_MODEL=</code></pre>
           <li>Read scopes are requested first. Write scopes are separate and optional.</li>
           <li>For writes, prepare an action in Telegram or the workbench, review the exact parameters, approve it, then run it.</li>
         </ol>
-        <p>Preview builds may use a shared test-mode OAuth client; testers must be on the Google test-user allowlist. Test-mode refresh tokens can expire after seven days. Reconnect with the workbench or:</p>
+        <p>The OAuth app is published in production. Google verification for sensitive and restricted scopes is still pending, so an unverified-app warning may appear. If a credential expires or is revoked, reconnect with the workbench or:</p>
         <pre><code>uv run python -m orchestration.integrations.google_oauth gmail --owner local
 uv run python -m orchestration.integrations.google_oauth calendar --owner local
 uv run python -m orchestration.integrations.google_oauth drive --owner local</code></pre>
@@ -165,7 +165,7 @@ uv run python -m orchestration.integrations.google_oauth drive --owner local</co
           <li>Single owner; no hosted accounts, multi-tenancy, billing, or team spaces.</li>
           <li>No mobile app; Telegram is the mobile interface.</li>
           <li>Linux verified; macOS and Windows are CI previews.</li>
-          <li>Google access uses a test-mode client until public verification.</li>
+          <li>Google OAuth is published; verification for sensitive and restricted scopes is pending.</li>
           <li>Optional adapters such as Notion, Todoist, Slack, and Microsoft Graph have not been live-verified.</li>
           <li>Hub/Node distributed execution, neural embeddings, and general skill synthesis are future work.</li>
         </ul>

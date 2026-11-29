@@ -335,7 +335,7 @@
             <h3>Known gaps</h3>
             <ul>
               <li>Linux package verified; macOS and Windows are CI previews.</li>
-              <li>Google access uses a test-mode client during preview; production verification is pending.</li>
+              <li>The OAuth app is published; Google verification for sensitive and restricted scopes is pending.</li>
               <li>Hosted accounts, mobile apps, and Hub/Node sync are not part of Stage 1.</li>
             </ul>
             <a href="docs.html">Read the preview notes →</a>
@@ -369,7 +369,7 @@
           </details>
           <details>
             <summary>Why does Google show an unverified-app warning?</summary>
-            <p>The preview uses a test-mode OAuth client while Google verification is pending. Testers must be on the project’s allowlist. Once the public OAuth client is verified, the warning is removed for supported scopes.</p>
+            <p>The OAuth app is published in production, but Google verification is still pending. Until branding and data-access verification finish, Google may show an unverified-app warning. Some Gmail and Drive scopes are restricted and can require additional review, including a security assessment.</p>
           </details>
           <details>
             <summary>What do I need to run it?</summary>

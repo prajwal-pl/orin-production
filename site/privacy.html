@@ -145,7 +145,7 @@
           <li>Orin does not allow humans to read Google user data except when you give explicit consent, when necessary for security or abuse investigation, or when required by law.</li>
           <li>Orin transfers Google user data to another party only as necessary to provide the feature you requested, with your consent, to comply with law, or as part of a merger, acquisition, or sale of assets with notice.</li>
         </ul>
-        <p>Google sees the OAuth client, requested scopes, access token, API requests, and your network address. Refresh tokens are stored in the OS keyring. Preview builds may use a shared test-mode OAuth client; the Google test-user allowlist is the access boundary.</p>
+        <p>Google sees the OAuth client, requested scopes, access token, API requests, and your network address. Refresh tokens are stored in the OS keyring. The OAuth app is published in production; Google verification for sensitive and restricted scopes is pending, and an unverified-app warning may appear until it completes. A test-user allowlist may still apply during review.</p>
 
         <h2 id="telegram">5. Telegram</h2>
         <p>Telegram is optional. If you connect a bot, task requests, replies, approvals, and bot commands pass through Telegram’s servers and the Telegram Bot API. Telegram sees the bot token, message contents, sender IDs, and normal network metadata. Orin stores the messages it processes locally; Telegram retains its own copy under its policies.</p>

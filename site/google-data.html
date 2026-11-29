@@ -61,7 +61,7 @@
         <a href="#use">How data is used</a>
         <a href="#limited-use">Limited Use</a>
         <a href="#controls">Your controls</a>
-        <a href="#test-mode">Test-mode preview</a>
+        <a href="#verification">Production status</a>
         <a href="#reviewers">For reviewers</a>
         <a href="#contact">Contact</a>
       </aside>
@@ -198,9 +198,9 @@ https://www.googleapis.com/auth/drive.file</code></pre>
           <li><strong>Use read-only:</strong> do not grant write scopes; read workflows still work.</li>
         </ul>
 
-        <h2 id="test-mode">Test-mode preview</h2>
-        <p>The 0.1.0 preview may use a shared Google OAuth client in External Testing. Testers must be on the project’s test-user allowlist, and Google may show an unverified-app warning. Test-mode refresh tokens can expire after seven days; reconnect if a workflow reports an expired credential.</p>
-        <p>Production verification removes the test-mode restriction for approved scopes. The public client, authorized domain, homepage, privacy policy, and terms are configured in Google Cloud Console.</p>
+        <h2 id="verification">Production and verification status</h2>
+        <p>The Orin OAuth app has been moved from Testing to Production. Google verification is still pending for the requested sensitive and restricted scopes, so users may see an unverified-app warning. Branding verification also requires the home-page domain to be verified in Google Search Console; the Vercel URL was verified on 29 November 2026, and Google may take up to 24 hours to recognize it.</p>
+        <p>Some Gmail and Drive scopes are classified as restricted and can require additional review, including a security assessment. The public client, authorized domain, homepage, privacy policy, and terms are configured in Google Cloud Console. Verification removes the unverified-app warning for approved scopes; until then, users can still choose to continue at their own discretion.</p>
 
         <h2 id="reviewers">For reviewers</h2>
         <p>Google reviewers can use the <a href="reviewers.html">reviewer guide</a> for installation and test steps. The guide explains the desktop OAuth flow, the scope-by-scope test path, and where to find local audit records. A demonstration video is supplied in the verification form; it shows the consent screen and the app’s read and approval-gated write flows.</p>

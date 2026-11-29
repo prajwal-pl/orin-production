@@ -86,8 +86,8 @@
 
         <h2 id="google">Google connection</h2>
         <ul>
-          <li><strong>Unverified-app warning:</strong> the preview uses a test-mode OAuth client. Continue only if you are on the project’s test-user allowlist. The warning is expected until public verification is complete.</li>
-          <li><strong>Expired credential:</strong> test-mode refresh tokens can expire after seven days. Reconnect Google from the workbench or the OAuth CLI.</li>
+          <li><strong>Unverified-app warning:</strong> the OAuth app is published, but Google verification is still pending. Google may show an unverified-app warning until branding and data-access verification finish. Continue only if you trust the build.</li>
+          <li><strong>Expired credential:</strong> if a Google credential expires or is revoked, reconnect Google from the workbench or the OAuth CLI.</li>
           <li><strong>Missing write option:</strong> write scopes are optional and requested separately. Re-run the Google connection with the write capability enabled if you want prepared actions.</li>
           <li><strong>Revoke access:</strong> disconnect locally and revoke Orin at <a href="https://myaccount.google.com/permissions">Google Account permissions</a>. Deleting local data alone does not revoke the Google grant.</li>
         </ul>

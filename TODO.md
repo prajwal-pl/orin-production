@@ -280,7 +280,8 @@ What blocked a credible first-user release at the start of Stage 1. The checklis
 - [x] Write troubleshooting for keyring availability, port conflicts, Telegram polling conflicts, OAuth errors, and frozen-sidecar logs.
 - [x] Publish a security-reporting contact and a short support/triage policy (`SECURITY.md`).
 - [x] Build a deployable public landing site (`site/`) with OS-aware downloads, privacy policy, terms, security, support, Google API scope disclosure, data-deletion instructions, and a reviewer guide.
-- [ ] Deploy the landing site to the production domain and complete Google OAuth verification for the public client (the separate, follow-on public-release track beyond Stage 1 self-hosting).
+- [x] Deploy the landing site to Vercel (`https://orin-web-zeta.vercel.app/`), configure the Google Auth Platform branding, verify the URL-prefix property in Search Console, and publish the OAuth app to Production (2026-11-29).
+- [ ] Complete Google OAuth branding/data-access verification. The first branding attempt reported that the home-page URL was not yet registered; Search Console ownership is now verified, so retry after Google's 24-hour propagation window. Restricted Gmail/Drive scopes may require a security assessment.
 - [ ] Record a sanitized public/unlisted demo video for Google verification; do not publish the private account recordings under `/home/prajwal/orin-demo/`.
 
 #### I. Validation

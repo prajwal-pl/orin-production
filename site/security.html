@@ -110,7 +110,7 @@
         <p>This is a technical preview, not a security certification. Known limitations include:</p>
         <ul>
           <li>The local SQLite database is not encrypted at rest by default. Use full-disk encryption and a protected OS account.</li>
-          <li>Preview Google builds may use a shared test-mode OAuth client; the test-user allowlist is the access boundary, not the client secret.</li>
+          <li>The Google OAuth app is published in production; verification for sensitive and restricted scopes is pending. Google may show an unverified-app warning until branding and data-access verification finish.</li>
           <li>Trusted stdio MCP executables run with host-user privileges and can make any connection you could.</li>
           <li>Browser reads use a temporary profile and public-HTTPS precheck but are not a network sandbox.</li>
           <li>macOS and Windows bundles are CI previews, not verified on physical devices.</li>
