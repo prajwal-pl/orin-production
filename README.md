@@ -619,10 +619,13 @@ analytics, or external asset requests. It includes:
 - a Google API scope/data disclosure with the Limited Use statement;
 - a Google OAuth reviewer guide and a Google Cloud verification checklist.
 
-Deploy the contents of `site/` as the document root. Before launch, replace the
-`orin.example` placeholders and GitHub Release asset names; the checklist in
-[`site/README.md`](site/README.md) covers the domain, consent-screen, scope,
-demo-video, and reviewer steps.
+The Google OAuth app is published to production with the public homepage,
+privacy policy, terms, logo, and Search Console-verified domain. Google
+branding/data-access verification is still pending, so unapproved sensitive or
+restricted scopes have a 100-user lifetime cap and may show an unverified-app
+warning. See [`site/README.md`](site/README.md) for the consent-screen state,
+the 24-hour domain-propagation retry, the scope classification, and the
+demo-video/reviewer steps.
 
 ---
 

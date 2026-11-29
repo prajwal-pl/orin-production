@@ -58,8 +58,17 @@ account, no remote access, and no auto-update.
 - **Public preview site.** A separate, build-free static `site/` directory with
   an OS-aware Linux/macOS/Windows download homepage, privacy policy, terms,
   security and support pages, Google API scope and Limited Use disclosure,
-  data-deletion instructions, and a Google OAuth reviewer guide. Deployment and
-  the Google Cloud verification checklist are documented in `site/README.md`.
+  data-deletion instructions, and a Google OAuth reviewer guide. It is deployed
+  at `https://orin-web-zeta.vercel.app/`, and the OpenAI-compatible GitHub
+  Release `v0.1.0` carries Linux, macOS arm64, and Windows x64 builds with
+  SHA256 checksums. Deployment and the Google Cloud verification checklist are
+  documented in `site/README.md`.
+- **OAuth production publication.** The Google OAuth app `Orin` is configured
+  with the public homepage, privacy, terms, logo, and authorized domain and has
+  been moved from Testing to Production. Search Console ownership is verified.
+  Google branding/data-access verification remains pending; until approval,
+  unapproved sensitive or restricted scopes carry a 100-user lifetime cap and
+  may show an unverified-app warning.
 - **Web workbench.** A static Next.js export served by the same FastAPI process:
   terminal one-time pairing, HttpOnly session cookies, CSRF checks, task-first
   layout, task and usage views, memory and skill management, connections,
