@@ -3,7 +3,8 @@
 import logging
 import os
 
-from telegram import Update
+from telegram import LinkPreviewOptions, Update
+from telegram.error import BadRequest
 from telegram.ext import ContextTypes
 
 from orchestration.prototype.graph import graph
@@ -11,6 +12,7 @@ from orchestration.prototype.nodes import GraphState
 from orchestration.autonomy.policy import PolicyDenied
 from orchestration.runtime import Runtime
 from orchestration.interfaces.telegram import ui
+from orchestration.interfaces.telegram.format import format_telegram_html, split_telegram_text
 from orchestration.settings import load_settings
 
 logger = logging.getLogger(__name__)
@@ -56,10 +58,22 @@ def runtime_owner(telegram_id: int | str) -> str:
 
 
 async def safe_reply(message, reply: str):
-    try:
-        await message.reply_text(reply)
-    except Exception:
-        logger.error("Telegram reply failed")
+    for chunk in split_telegram_text(reply, MAX_MESSAGE):
+        try:
+            await message.reply_text(
+                format_telegram_html(chunk),
+                parse_mode="HTML",
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
+            )
+        except BadRequest:
+            try:
+                await message.reply_text(chunk)
+            except Exception:
+                logger.error("Telegram reply failed")
+                return
+        except Exception:
+            logger.error("Telegram reply failed")
+            return
 
 
 async def telegram_bot_message(update: Update, context: ContextTypes.DEFAULT_TYPE):

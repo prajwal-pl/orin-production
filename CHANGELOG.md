@@ -84,6 +84,9 @@ account, no remote access, and no auto-update.
 - Legacy browser time-zone aliases such as `Asia/Calcutta` are normalized to
   canonical IANA names, and the frozen sidecar bundles the `tzdata` database so
   schedules resolve correctly in packaged builds.
+- Telegram replies are rendered as safe HTML: bold headings, compact links for
+  Calendar and Gmail items instead of long bare URLs, escaped external text, and
+  bounded message splitting.
 
 ### Known limitations
 
